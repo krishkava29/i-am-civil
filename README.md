@@ -11,7 +11,6 @@ The finished film is `I_AM_CIVIL.mp4`.
 Needs Node 18+, Python 3 with `numpy` + `scipy`, and `ffmpeg`.
 
 ```bash
-cd video
 ./build.sh                 # whole film → out/I_AM_CIVIL.mp4
 ./build.sh --from=40 --to=110   # just a time range (seconds)
 node render.mjs --preview 12,40.5,300   # PNG stills in out/preview/
