@@ -74,10 +74,10 @@ async function mux(video) {
   const final = path.join(HERE, 'CIVIL_ENGINEERING_3D.mp4');
   const audioK = 192;
   const videoK = Math.floor((93 * 8 * 1024) / TL.duration - audioK);
-  const common = ['-i', video, '-vf', 'hqdn3d=1.2:1.2:2.5:2.5', '-c:v', 'libx264', '-preset', 'slow', '-b:v', `${videoK}k`, '-pix_fmt', 'yuv420p'];
+  const venc = ['-vf', 'hqdn3d=1.2:1.2:2.5:2.5', '-c:v', 'libx264', '-preset', 'slow', '-b:v', `${videoK}k`, '-pix_fmt', 'yuv420p'];
   const log = path.join(OUT, 'x264pass');
-  await ffmpeg([...common, '-pass', '1', '-passlogfile', log, '-an', '-f', 'mp4', '/dev/null']);
-  await ffmpeg([...common, '-pass', '2', '-passlogfile', log, '-i', path.join(OUT, 'mix.wav'), '-map', '0:v', '-map', '1:a',
+  await ffmpeg(['-i', video, ...venc, '-pass', '1', '-passlogfile', log, '-an', '-f', 'null', '-']);
+  await ffmpeg(['-i', video, '-i', path.join(OUT, 'mix.wav'), ...venc, '-pass', '2', '-passlogfile', log, '-map', '0:v', '-map', '1:a',
     '-af', 'loudnorm=I=-14:TP=-1.0:LRA=11', '-c:a', 'aac', '-b:a', `${audioK}k`, '-ar', '48000', '-shortest', '-movflags', '+faststart', final]);
   const small = path.join(HERE, 'preview', 'CIVIL_ENGINEERING_3D_720p.mp4');
   fs.mkdirSync(path.dirname(small), { recursive: true });
