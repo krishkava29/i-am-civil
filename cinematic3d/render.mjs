@@ -69,6 +69,22 @@ function encoder(file, fps) {
   return { write: (buf) => new Promise((r) => (p.stdin.write(buf) ? r() : p.stdin.once('drain', r))), end: () => { p.stdin.end(); return done; } };
 }
 
+// Final film: two-pass x264 sized to stay under GitHub's 100 MB file limit, plus a small 720p copy.
+async function mux(video) {
+  const final = path.join(HERE, 'CIVIL_ENGINEERING_3D.mp4');
+  const audioK = 192;
+  const videoK = Math.floor((93 * 8 * 1024) / TL.duration - audioK);
+  const common = ['-i', video, '-vf', 'hqdn3d=1.2:1.2:2.5:2.5', '-c:v', 'libx264', '-preset', 'slow', '-b:v', `${videoK}k`, '-pix_fmt', 'yuv420p'];
+  const log = path.join(OUT, 'x264pass');
+  await ffmpeg([...common, '-pass', '1', '-passlogfile', log, '-an', '-f', 'mp4', '/dev/null']);
+  await ffmpeg([...common, '-pass', '2', '-passlogfile', log, '-i', path.join(OUT, 'mix.wav'), '-map', '0:v', '-map', '1:a',
+    '-af', 'loudnorm=I=-14:TP=-1.0:LRA=11', '-c:a', 'aac', '-b:a', `${audioK}k`, '-ar', '48000', '-shortest', '-movflags', '+faststart', final]);
+  const small = path.join(HERE, 'preview', 'CIVIL_ENGINEERING_3D_720p.mp4');
+  fs.mkdirSync(path.dirname(small), { recursive: true });
+  await ffmpeg(['-i', final, '-vf', 'scale=1280:720', '-c:v', 'libx264', '-preset', 'medium', '-crf', '28', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', small]);
+  console.log('wrote', final, 'and', small);
+}
+
 const srv = await serve();
 const port = srv.address().port;
 const TL = JSON.parse(fs.readFileSync(path.join(OUT, 'timeline.json'), 'utf8'));
@@ -76,7 +92,9 @@ const FPS = TL.fps;
 const TOTAL = Math.ceil(TL.duration * FPS);
 
 try {
-  if (args.clip) {
+  if (args.mux) {
+    await mux(path.join(OUT, 'video.mp4'));
+  } else if (args.clip) {
     // a standalone preview clip with sound: --clip=startSec,endSec [--out=name.mp4]
     const [a, b] = String(args.clip).split(',').map(Number);
     const out = path.join(HERE, 'preview', args.out || `clip_${a}-${b}.mp4`);
@@ -160,10 +178,7 @@ try {
       fs.writeFileSync(path.join(cdir, 'list.txt'), all.map((f) => `file '${f}'`).join('\n'));
       const video = path.join(OUT, 'video.mp4');
       await ffmpeg(['-f', 'concat', '-safe', '0', '-i', path.join(cdir, 'list.txt'), '-c', 'copy', video]);
-      const final = path.join(HERE, 'CIVIL_ENGINEERING_3D.mp4');
-      await ffmpeg(['-i', video, '-i', path.join(OUT, 'mix.wav'), '-map', '0:v', '-map', '1:a', '-c:v', 'copy',
-        '-af', 'loudnorm=I=-14:TP=-1.0:LRA=11', '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-shortest', '-movflags', '+faststart', final]);
-      console.log('wrote', final);
+      await mux(video);
     } else console.log('range done; other chunks still missing, so no final mux yet');
   }
 } finally {
