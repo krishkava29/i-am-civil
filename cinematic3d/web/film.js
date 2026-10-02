@@ -234,12 +234,15 @@ async function frame(f) {
     inst.overlay(g, I.lt, I, { W, H: PH, ui, fade: fx.fade });
     g.restore();
   }
-  // film grain
-  g.globalCompositeOperation = 'overlay';
-  g.globalAlpha = inst.grain ?? 0.09;
-  g.drawImage(grains[f % grains.length], 0, 0, W, PH);
-  g.globalCompositeOperation = 'source-over';
-  g.globalAlpha = 1;
+  // film grain: off by default (noise ruins compression and reads as "old video" on screens)
+  const grainAmt = params.has('grain') ? +params.get('grain') : 0;
+  if (grainAmt > 0) {
+    g.globalCompositeOperation = 'overlay';
+    g.globalAlpha = grainAmt;
+    g.drawImage(grains[f % grains.length], 0, 0, W, PH);
+    g.globalCompositeOperation = 'source-over';
+    g.globalAlpha = 1;
+  }
   if (fx.fade < 1) {
     g.fillStyle = `rgba(0,0,0,${1 - fx.fade})`;
     g.fillRect(0, 0, W, PH);
