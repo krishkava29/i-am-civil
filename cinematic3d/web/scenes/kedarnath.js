@@ -35,9 +35,9 @@ export default async function (env) {
   // ---------------------------------------------------------------- terrain
   const valleyX = (z) => 140 * Math.sin(z / 1900) + 50 * Math.sin(z / 700);
   const PEAKS = [
-    [-300, -6200, 3500, 1700], // Kedarnath massif, straight up the valley
-    [1900, -5200, 3000, 1300], // Kedar Dome-like shoulder
-    [-2600, -4600, 2600, 1300],
+    [-300, -8200, 3900, 2000], // Kedarnath massif, straight up the valley
+    [2300, -6600, 3000, 1500], // Kedar Dome-like shoulder
+    [-2900, -5600, 2700, 1400],
     [3600, -1800, 2300, 1200],
     [-3900, -900, 2400, 1300],
     [-3200, 3400, 2200, 1400],
@@ -49,12 +49,12 @@ export default async function (env) {
     const r2 = ridge(x * 0.0011, z * 0.0011 + 4, 3);
     let pk = 0;
     for (const [px, pz, a, s] of PEAKS) pk = Math.max(pk, a * Math.exp(-((x - px) ** 2 + (z - pz) ** 2) / (s * s)));
-    const wall = smooth(d, 280, 2600) * (900 + r * 1500);
-    const massif = smooth(-z, 900, 4800) * 1300;
+    const wall = smooth(d, 420, 3000) * (800 + r * 1500);
+    const massif = smooth(-z, 1200, 6000) * 1300;
     const m = Math.max(wall, massif * (0.6 + r * 0.6), pk * (0.75 + r * 0.45));
     const nearT = smooth(Math.hypot(x, z + 20), 160, 520);
     const floor = Math.max(0, -z - 120) * 0.04 + fbm(x * 0.006, z * 0.006, 3) * 4 * nearT;
-    return floor + m * (0.9 + r2 * 0.22 * smooth(m, 200, 900));
+    return floor + m * (0.94 + r2 * 0.12 * smooth(m, 300, 1200));
   };
   const snowC = new THREE.Color(0xeef3fb);
   const snowBlue = new THREE.Color(0xc9d6ea);
@@ -181,13 +181,13 @@ export default async function (env) {
     temple.add(sm);
   }
   // Bhim Shila: the boulder that shielded the temple in 2013 (behind it, uphill)
-  const bhim = new THREE.Mesh(rockGeo(5.5, { detail: 4, seed: 7, rough: 0.3, squash: [1.55, 0.78, 0.95] }), rockMat);
-  bhim.position.set(-5, 3.6, -52);
+  const bhim = new THREE.Mesh(rockGeo(6.4, { detail: 4, seed: 7, rough: 0.3, squash: [1.55, 0.78, 0.95] }), rockMat);
+  bhim.position.set(9, 4.2, -54);
   bhim.rotation.y = 0.35;
   bhim.castShadow = bhim.receiveShadow = true;
   scene.add(bhim);
-  const bhimSnow = new THREE.Mesh(rockGeo(5.4, { detail: 3, seed: 7, rough: 0.3, squash: [1.5, 0.3, 0.9] }), snowMat);
-  bhimSnow.position.set(-5, 6.6, -52);
+  const bhimSnow = new THREE.Mesh(rockGeo(6.2, { detail: 3, seed: 7, rough: 0.3, squash: [1.5, 0.3, 0.9] }), snowMat);
+  bhimSnow.position.set(9, 7.6, -54);
   bhimSnow.rotation.y = 0.35;
   scene.add(bhimSnow);
 
@@ -252,7 +252,7 @@ export default async function (env) {
   const lines = edgeLines(temple, trace, 25);
   lines.renderOrder = 5;
   scene.add(lines);
-  const bhimLines = new THREE.LineSegments(new THREE.WireframeGeometry(rockGeo(5.6, { detail: 1, seed: 7, rough: 0.3, squash: [1.55, 0.78, 0.95] })), trace);
+  const bhimLines = new THREE.LineSegments(new THREE.WireframeGeometry(rockGeo(6.5, { detail: 1, seed: 7, rough: 0.3, squash: [1.55, 0.78, 0.95] })), trace);
   bhimLines.position.copy(bhim.position);
   bhimLines.rotation.copy(bhim.rotation);
   bhimLines.renderOrder = 5;
@@ -290,14 +290,14 @@ export default async function (env) {
 
   // ---------------------------------------------------------------- atmosphere: snow + mist
   const SNOW_BOX = 160;
-  const snow = kit.particles({ count: 7000, box: [SNOW_BOX, SNOW_BOX, SNOW_BOX], center: [0, 0, 0], size: 0.32, color: '#ffffff', opacity: 0.95, additive: false, seed: 5 });
+  const snow = kit.particles({ count: 7000, box: [SNOW_BOX, SNOW_BOX, SNOW_BOX], center: [0, 0, 0], size: 0.5, color: '#ffffff', opacity: 0.95, additive: false, seed: 5 });
   scene.add(snow);
   const r2 = rng(77);
   const mistItems = [];
   for (let i = 0; i < 26; i++) {
     const z = -300 - r2() * 5200;
     const side = i % 2 ? 1 : -1;
-    const x = valleyX(z) + side * (300 + r2() * 1600);
+    const x = valleyX(z) + side * (800 + r2() * 1600);
     mistItems.push({ x, y: Math.max(200, H(x, z) * 0.55) + r2() * 300, z, s: 500 + r2() * 900, o: 0.55 + r2() * 0.4, ph: r2() * 6 });
   }
   for (let i = 0; i < 7; i++) {
@@ -310,15 +310,15 @@ export default async function (env) {
 
   // ---------------------------------------------------------------- camera paths
   const descent = kit.rig(
-    [[600, 1500, 3000], [400, 900, 1750], [220, 300, 760], [140, 50, 290], [87, 16, 106]],
-    [[-300, 3300, -6200], [-220, 1900, -3800], [-80, 500, -1400], [0, 60, -200], [0, 22, -16]],
+    [[600, 1500, 3000], [400, 900, 1750], [220, 300, 760], [110, 45, 260], [70, 10, 76]],
+    [[-300, 3500, -8200], [-220, 2000, -4600], [-80, 500, -1400], [0, 70, -200], [0, 36, -16]],
     { tension: 0.4 }
   );
   const CTR = v3(0, 12, -16);
   const anchors = {
     mat: v3(10.6, PT + 5, 2),
     geo: v3(4, PT + 12 + 7, -14),
-    env: v3(-1, 6.5, -52),
+    env: v3(12, 7.5, -54),
     ing: v3(17, 2.2, 22)
   };
   const tmp = v3();
@@ -334,15 +334,15 @@ export default async function (env) {
       if (lt < dEnd) {
         const u = ease.inOut(seg(lt, 0, dEnd));
         descent(camera, u);
-        camera.fov = lerp(30, 36, u);
+        camera.fov = lerp(30, 48, u);
       } else {
         const u = seg(lt, dEnd, I.dur);
         const az = lerp(0.62, 0.28, ease.inOutSine(u));
-        const rad = lerp(150, 120, u);
-        const hgt = lerp(16, 26, u);
+        const rad = lerp(118, 96, u);
+        const hgt = lerp(10, 18, u);
         camera.position.set(Math.sin(az) * rad, hgt, Math.cos(az) * rad - 16);
-        camera.lookAt(CTR.x, lerp(22, 20, u), CTR.z);
-        camera.fov = 36;
+        camera.lookAt(CTR.x, lerp(36, 33, u), CTR.z);
+        camera.fov = 48;
       }
       camera.updateProjectionMatrix();
       kit.shake(camera, lt, 0.0018, 1.2);
@@ -355,6 +355,7 @@ export default async function (env) {
         o[0] = kit.wrap(x + sway + t * 2.5 - cp.x, SNOW_BOX);
         o[1] = kit.wrap(y - t * (2.2 + (i % 5) * 0.35) - cp.y, SNOW_BOX);
         o[2] = kit.wrap(z + Math.cos(t * 0.7 + i) * 1.0 - cp.z, SNOW_BOX);
+        if (o[0] * o[0] + o[1] * o[1] + o[2] * o[2] < 9) o[1] += 400; // no giant flakes on the lens
       });
       // ---------------- drifting mist
       mists.children.forEach((s) => {

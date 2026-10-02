@@ -94,7 +94,7 @@ try {
     await enc.end();
     await browser.close();
     await ffmpeg(['-i', tmp, '-ss', String(f0 / FPS), '-t', String((f1 - f0) / FPS), '-i', path.join(OUT, 'mix.wav'), '-map', '0:v', '-map', '1:a',
-      '-c:v', 'libx264', '-crf', '22', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-af', 'loudnorm=I=-14:TP=-1.0', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out]);
+      '-c:v', 'libx264', '-crf', '22', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-af', 'loudnorm=I=-14:TP=-1.0', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-shortest', '-movflags', '+faststart', out]);
     console.log('wrote', out);
   } else if (args.preview || args.scene) {
     const dir = path.join(OUT, 'preview');

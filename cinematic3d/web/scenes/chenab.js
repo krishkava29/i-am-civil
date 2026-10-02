@@ -2,18 +2,22 @@
 // World's highest railway arch bridge: a two-ribbed steel truss arch springing from the walls of a deep
 // rocky gorge, deck on steel trestle piers ~359 m above the river, a train crossing.
 // Camera sweeps up from the river under the arch to reveal the deck and the train.
-import { sweep, beams, train as makeTrain, frameAt } from './_modern.js';
+import { sweep, beams, train as makeTrain, frameAt, skyDome } from './_modern.js';
 
 export default async function (env) {
   const { THREE, scene, camera, kit } = env;
   const { v3, seg, smooth, ease, lerp, clamp, rng, fbm, ridge } = kit;
 
-  scene.fog = new THREE.FogExp2(0xa9bccb, 0.00032);
-  const S = kit.sky(env, { elevation: 22, azimuth: 120, turbidity: 3.5, rayleigh: 1.4, mie: 0.004, sun: 3.2, sunColor: 0xfff0dc, shadow: 750, envIntensity: 0.9 });
+  scene.fog = new THREE.FogExp2(0x8ea6bf, 0.00016);
+  const S = kit.sky(env, { elevation: 20, azimuth: 115, turbidity: 2.4, rayleigh: 2.4, mie: 0.003, sun: 4.8, sunColor: 0xfff0dc, shadow: 750, envIntensity: 1.2 });
+  S.sky.visible = false;
+  const dome = skyDome({ zenith: 0x5482b8, horizon: 0xc2d3e2, glow: 0xfff0d0, sunDir: S.dir, glowPow: 8, glowAmt: 0.6, stars: 0, ground: 0x90a0ae });
+  for (const k of ['uZen', 'uHor', 'uGlow', 'uGround']) dome.material.uniforms[k].value.multiplyScalar(1.5);
+  scene.add(dome);
   S.light.shadow.camera.far = 2500;
   S.light.position.copy(S.dir).multiplyScalar(1200);
   S.light.shadow.normalBias = 1.5;
-  scene.add(new THREE.HemisphereLight(0xbcd2ea, 0x4a4436, 0.6));
+  scene.add(new THREE.HemisphereLight(0xbcd2ea, 0x4a4436, 0.9));
 
   // ---------------------------------------------------------------- gorge terrain
   const DECK = 359;
@@ -59,9 +63,18 @@ export default async function (env) {
       const y = height(x, z);
       const e = 3;
       const sl = Math.abs(height(x + e, z) - height(x - e, z)) / (2 * e) + Math.abs(height(x, z + e) - height(x, z - e)) / (2 * e);
-      if (sl < 0.9 && y > 15 && y < 820 && Math.abs(z) > 20) pts.push([x, y - 1, z]);
+      if (sl < 1.1 && y > 15 && y < 820 && Math.abs(z) > 25 && Math.hypot(x + 40, z + 120) > 160) pts.push([x, y - 1, z]);
     }
-    const f = kit.forest(pts, { scale: [4, 7], leaf: 0x2f4a26, bark: 0x3a2a1c, seed: 4 });
+    const pine = kit.mergeGeometries([new THREE.ConeGeometry(1, 3.2, 7).translate(0, 2.6, 0), new THREE.ConeGeometry(0.75, 2.2, 7).translate(0, 3.9, 0), new THREE.CylinderGeometry(0.12, 0.16, 1.2, 5).translate(0, 0.6, 0)]);
+    const f = new THREE.InstancedMesh(pine, new THREE.MeshStandardMaterial({ color: 0x2c4424, roughness: 0.9, flatShading: true }), pts.length);
+    const m4 = new THREE.Matrix4();
+    pts.forEach((p, i) => {
+      const sc = 3.5 + r() * 4;
+      m4.makeScale(sc, sc * (0.9 + r() * 0.4), sc).setPosition(p[0], p[1], p[2]);
+      f.setMatrixAt(i, m4);
+    });
+    f.castShadow = true;
+    f.receiveShadow = true;
     scene.add(f);
   }
 
@@ -169,8 +182,8 @@ export default async function (env) {
     const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTex, transparent: true, opacity: 0.55 + cr() * 0.3, depthWrite: false, fog: true }));
     const s = 220 + cr() * 380;
     m.scale.set(s, s * 0.45, 1);
-    m.position.set((cr() - 0.5) * 2400, 260 + cr() * 600, -500 - cr() * 1400);
-    if (i < 5) m.position.set((cr() - 0.5) * 900, 120 + cr() * 140, -400 - cr() * 600);
+    m.position.set((cr() - 0.5) * 2600, 420 + cr() * 600, 700 + cr() * 1600);
+    if (i < 5) m.position.set((cr() - 0.5) * 700, 150 + cr() * 120, 350 + cr() * 500);
     m.userData.v = 4 + cr() * 6;
     m.userData.x0 = m.position.x;
     scene.add(m);
@@ -178,29 +191,25 @@ export default async function (env) {
   }
 
   const P = { r0: v3(), r1: v3() };
+  const rigC = kit.rig([[-60, 14, -70], [-30, 110, -150], [10, 290, -240], [40, 384, -265]], [[0, 330, 10], [-20, 330, 0], [-80, 350, 0], [-130, 352, 0]], { tension: 0.4 });
   return {
-    bloom: { strength: 0.35, radius: 0.5, threshold: 0.92 },
-    exposure: 0.95,
-    grade: { lift: 0x0c1620, gain: 0xfff1de, contrast: 1.1, sat: 1.08, vig: 0.5 },
+    bloom: { strength: 0.12, radius: 0.4, threshold: 1.4 },
+    exposure: 0.52,
+    grade: { lift: 0x0a141e, gain: 0xfff6ea, contrast: 1.12, sat: 1.12, vig: 0.5 },
     update(lt, I) {
       river.tick(lt);
       for (const c of clouds) c.position.x = c.userData.x0 + lt * c.userData.v;
       // train crossing (front moving +x)
-      tr.position.set(-260 + lt * 34, DECK + 0.35, 0);
+      tr.position.set(-200 + lt * 30, DECK + 0.35, 0);
       // camera: rises from the river under the arch to deck level beside the train
-      const k = ease.inOut(seg(lt, 0, I.dur));
-      const kk = ease.inOut(seg(lt, 0.3, I.dur - 0.2));
-      const ang = lerp(-0.25, 0.55, k);
-      const rad = lerp(240, 420, kk);
-      camera.position.set(Math.sin(ang) * rad - 40, lerp(12, 395, kk), -Math.cos(ang) * rad);
-      const tgt = v3(lerp(0, -80 + lt * 30, kk), lerp(300, DECK - 10, kk), 0);
-      camera.lookAt(tgt);
-      camera.fov = lerp(52, 40, kk);
+      const kk = ease.inOut(seg(lt, 0.15, I.dur - 0.1));
+      rigC(camera, kk);
+      camera.fov = lerp(58, 40, kk);
       camera.updateProjectionMatrix();
       kit.shake(camera, lt, 0.002, 1.5);
       // dimension line endpoints (river -> deck) for the overlay
-      P.r0.set(-HALF - 40, 0, -20);
-      P.r1.set(-HALF - 40, DECK, -20);
+      P.r0.set(xc(-35), 0, -35);
+      P.r1.set(xc(-35), DECK, -35);
     },
     overlay(g, lt, I, { W, H, ui }) {
       const pr = (v) => {
@@ -229,8 +238,8 @@ export default async function (env) {
         }
         g.stroke();
         g.restore();
-        const cy = clamp((y0 + yt) / 2, 60, H - 160);
-        ui.caption(g, lt, { text: '359 m ABOVE THE RIVER', at: 2.0, dur: I.dur - 2.5, x: clamp((x0 + xt) / 2 + 40, 80, W - 600), y: cy, align: 'left', size: 30 });
+        const cy = clamp(yt + 34, 70, H - 270);
+        ui.caption(g, lt, { text: '359 m ABOVE THE RIVER', at: 2.0, dur: I.dur - 2.5, x: clamp(xt + 30, 80, W - 560), y: cy, align: 'left', size: 30 });
       }
       ui.label(g, lt, { title: 'CHENAB RAIL BRIDGE', sub: "World's highest railway arch bridge", at: 0.5, dur: I.dur - 1.3 });
     }
