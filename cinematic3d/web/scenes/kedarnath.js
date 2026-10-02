@@ -10,11 +10,26 @@ export default async function (env) {
   const { v3, seg, smooth, ease, clamp, lerp, rng, fbm, ridge, mergeGeometries } = kit;
 
   // ---------------------------------------------------------------- sky + light (north = -Z, east = +X)
-  const sk = kit.sky(env, { elevation: 7, azimuth: 70, turbidity: 1.6, rayleigh: 2.4, mie: 0.003, mieG: 0.88, sun: 3.6, sunColor: 0xffc58a, shadow: 110, envIntensity: 0.9 });
+  const sk = kit.sky(env, { elevation: 7, azimuth: 70, turbidity: 1.6, rayleigh: 2.4, mie: 0.003, mieG: 0.88, sun: 5.0, sunColor: 0xffa95e, shadow: 110, envIntensity: 0.7 });
+  sk.sky.visible = false;
+  // painted sky dome: deep cold blue zenith, pale horizon, warm glow toward the rising sun
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(30000, 48, 24), new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: { uSun: { value: sk.dir.clone() } },
+    vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+    fragmentShader: `uniform vec3 uSun; varying vec3 vD;
+      void main(){ float h = clamp(vD.y, 0.0, 1.0);
+        vec3 zen = vec3(0.035, 0.11, 0.30); vec3 mid = vec3(0.16, 0.34, 0.62); vec3 hor = vec3(0.62, 0.70, 0.80);
+        vec3 c = mix(hor, mid, smoothstep(0.0, 0.12, h)); c = mix(c, zen, smoothstep(0.12, 0.7, h));
+        float s = max(dot(normalize(vD), uSun), 0.0);
+        c += vec3(1.0, 0.62, 0.3) * (pow(s, 6.0) * 0.5 + pow(s, 60.0) * 1.5) * (1.0 - smoothstep(0.0, 0.4, h) * 0.6);
+        gl_FragColor = vec4(c, 1.0); }`
+  }));
+  scene.add(dome);
   const sun = sk.light;
   sun.target.position.set(0, 0, -10);
   sun.position.copy(sk.dir).multiplyScalar(500).add(v3(0, 0, -10));
-  scene.add(new THREE.HemisphereLight(0xa9c4ee, 0x4a4650, 2.2));
+  scene.add(new THREE.HemisphereLight(0x8fb2ec, 0x3e3a44, 1.5));
   scene.fog = new THREE.FogExp2(0xa9bdd6, 0.000055);
 
   // ---------------------------------------------------------------- terrain
@@ -39,7 +54,7 @@ export default async function (env) {
     const m = Math.max(wall, massif * (0.6 + r * 0.6), pk * (0.75 + r * 0.45));
     const nearT = smooth(Math.hypot(x, z + 20), 160, 520);
     const floor = Math.max(0, -z - 120) * 0.04 + fbm(x * 0.006, z * 0.006, 3) * 4 * nearT;
-    return floor + m * (0.88 + r2 * 0.24);
+    return floor + m * (0.9 + r2 * 0.22 * smooth(m, 200, 900));
   };
   const snowC = new THREE.Color(0xeef3fb);
   const snowBlue = new THREE.Color(0xc9d6ea);
@@ -51,7 +66,7 @@ export default async function (env) {
     size: 32000, seg: 320, warp: 0.2, height: H,
     colorFn(c, y, slope, x, z) {
       const j = fbm(x * 0.008, z * 0.008, 3);
-      const j2 = fbm(x * 0.04 + 7, z * 0.04, 2);
+      const j2 = fbm(x * 0.012 + 7, z * 0.012, 2);
       // valley floor: patchy fresh snow over brown grass and grey scree
       c.copy(grass).lerp(scree, clamp(0.5 + j));
       c.lerp(snowBlue, clamp(0.45 + j2 * 1.6) * clamp(1 - y / 900));
@@ -167,12 +182,12 @@ export default async function (env) {
   }
   // Bhim Shila: the boulder that shielded the temple in 2013 (behind it, uphill)
   const bhim = new THREE.Mesh(rockGeo(5.5, { detail: 4, seed: 7, rough: 0.3, squash: [1.55, 0.78, 0.95] }), rockMat);
-  bhim.position.set(1.5, 3.6, -52);
+  bhim.position.set(-5, 3.6, -52);
   bhim.rotation.y = 0.35;
   bhim.castShadow = bhim.receiveShadow = true;
   scene.add(bhim);
   const bhimSnow = new THREE.Mesh(rockGeo(5.4, { detail: 3, seed: 7, rough: 0.3, squash: [1.5, 0.3, 0.9] }), snowMat);
-  bhimSnow.position.set(1.5, 6.6, -52);
+  bhimSnow.position.set(-5, 6.6, -52);
   bhimSnow.rotation.y = 0.35;
   scene.add(bhimSnow);
 
@@ -192,6 +207,7 @@ export default async function (env) {
       const side = r() < 0.5 ? -1 : 1;
       const z = 60 + r() * 420;
       const x = side * (22 + r() * 120) + valleyX(z) * 0.2;
+      if (x > 10 && z < 320) continue;
       const w = 8 + r() * 10, d = 7 + r() * 9, h = 5 + r() * 8;
       const y = H(x, z) - 1;
       q.setFromAxisAngle(v3(0, 1, 0), (r() - 0.5) * 0.3);
@@ -294,7 +310,7 @@ export default async function (env) {
 
   // ---------------------------------------------------------------- camera paths
   const descent = kit.rig(
-    [[600, 1500, 3000], [400, 900, 1750], [220, 300, 760], [110, 50, 280], [65, 14, 118]],
+    [[600, 1500, 3000], [400, 900, 1750], [220, 300, 760], [140, 50, 290], [87, 16, 106]],
     [[-300, 3300, -6200], [-220, 1900, -3800], [-80, 500, -1400], [0, 60, -200], [0, 22, -16]],
     { tension: 0.4 }
   );
@@ -302,7 +318,7 @@ export default async function (env) {
   const anchors = {
     mat: v3(10.6, PT + 5, 2),
     geo: v3(4, PT + 12 + 7, -14),
-    env: v3(6, 6.5, -52),
+    env: v3(-1, 6.5, -52),
     ing: v3(17, 2.2, 22)
   };
   const tmp = v3();
@@ -321,9 +337,9 @@ export default async function (env) {
         camera.fov = lerp(30, 36, u);
       } else {
         const u = seg(lt, dEnd, I.dur);
-        const az = lerp(0.45, 0.92, ease.inOutSine(u));
-        const rad = lerp(150, 122, u);
-        const hgt = lerp(14, 22, u);
+        const az = lerp(0.62, 0.28, ease.inOutSine(u));
+        const rad = lerp(150, 120, u);
+        const hgt = lerp(16, 26, u);
         camera.position.set(Math.sin(az) * rad, hgt, Math.cos(az) * rad - 16);
         camera.lookAt(CTR.x, lerp(22, 20, u), CTR.z);
         camera.fov = 36;

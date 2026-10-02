@@ -324,7 +324,7 @@ export default async function (env) {
   scene.add(site);
   site.add(new THREE.Mesh(projUV(boxG(4, 0.04, 3, bsx, 0.02, bsz), 1), mud));
   const brickGeo = projUV(boxG(BL - GAP, BT - GAP * 0.5, BWd - GAP), 0.12);
-  const singleMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.88, map: kit.noiseTex({ size: 128, scale: 14, lo: 0.8, hi: 1.0 }) });
+  const singleMat = new THREE.MeshStandardMaterial({ color: 0x8e4a30, roughness: 0.88, map: kit.noiseTex({ size: 128, scale: 14, lo: 0.8, hi: 1.0 }) });
   const COURSES = 12, PER = 6;
   const slots = [];
   for (let c = 0; c < COURSES; c++) {
@@ -339,7 +339,7 @@ export default async function (env) {
   const rb = rng(17);
   const bcol = new THREE.Color();
   slots.forEach((s, i) => {
-    brickIM.setColorAt(i, bcol.setHSL(0.04 + rb() * 0.025, 0.5 + rb() * 0.12, 0.17 + rb() * 0.06));
+    { const v = 0.75 + rb() * 0.4; brickIM.setColorAt(i, bcol.setRGB(v, v * (0.9 + rb() * 0.15), v * (0.85 + rb() * 0.2))); }
     s.from = v3(bsx + 1.6 + rb() * 0.8, 0.1 + rb() * 0.4, bsz + 0.4 + rb() * 0.8);
     s.spin = v3(rb() * 6, rb() * 6, rb() * 6);
   });
@@ -356,12 +356,12 @@ export default async function (env) {
   const pileIM = new THREE.InstancedMesh(brickGeo, singleMat, pileMs.length);
   pileMs.forEach((m, i) => {
     pileIM.setMatrixAt(i, m);
-    pileIM.setColorAt(i, bcol.setHSL(0.045 + rb() * 0.02, 0.5, 0.17 + rb() * 0.05));
+    { const v = 0.75 + rb() * 0.4; pileIM.setColorAt(i, bcol.setRGB(v, v, v)); }
   });
   pileIM.castShadow = pileIM.receiveShadow = true;
   site.add(pileIM);
   // hero brick for the ratio diagram
-  const hero = new THREE.Mesh(brickGeo, new THREE.MeshStandardMaterial({ color: 0x8a4428, roughness: 0.85, map: singleMat.map }));
+  const hero = new THREE.Mesh(brickGeo, new THREE.MeshStandardMaterial({ color: 0x8e4a30, roughness: 0.85, map: singleMat.map }));
   hero.castShadow = true;
   site.add(hero);
   const HERO = v3(bsx - 0.42, 0.5, bsz + 0.78);

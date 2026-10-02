@@ -480,7 +480,7 @@ export default async function (env) {
   // glints on panels
   const glintIdx = [];
   for (let i = 0; i < panels.length; i += 3) glintIdx.push(i);
-  const glints = glowPoints(glintIdx.length, { size: 9, sprite: kit.glowSprite('#ffffff', 0.12) });
+  const glints = glowPoints(glintIdx.length, { size: 34, attenuate: false, sprite: kit.glowSprite('#ffffff', 0.08) });
   glints.renderOrder = 7;
   scene.add(glints);
 
