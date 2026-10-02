@@ -632,7 +632,7 @@ export default async function (env) {
     { t: 30.2, p: [32.4, 5.8, 10.0], l: [38.4, 0.7, -1.2], fov: 33 },
     { t: 30.9, p: [33.2, 4.4, 9.8], l: [39.4, 0.9, 0.6], fov: 33 },
     { t: 33.6, p: [33.8, 4.0, 9.0], l: [39.2, 0.8, 1.4], fov: 33 },
-    { t: 37.4, p: [19.5, 22, 33], l: [19.5, 0, -0.5], fov: 34 }
+    { t: 37.4, p: [20.5, 18, 27], l: [20.5, 0, -0.8], fov: 36 }
   ]);
 
   // ---------------------------------------------------------------- per-frame helpers
@@ -656,7 +656,7 @@ export default async function (env) {
   return {
     bloom: { strength: 0.3, radius: 0.45, threshold: 0.95 },
     exposure: 0.85,
-    grade: { contrast: 1.1, sat: 1.22, lift: 0x140a04, gain: 0xffe6c4, vig: 0.5, ca: 0.0012 },
+    grade: { contrast: 1.18, sat: 1.2, lift: 0x0a0502, gain: 0xffe6c4, vig: 0.5, ca: 0.0012 },
     grain: 0.07,
     update(lt, I) {
       setTiles(lt);

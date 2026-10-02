@@ -113,12 +113,12 @@ export default async function (env) {
       });
       // light rays + halo bloom on the final word
       const fin = smooth(lt, L2, L2 + 0.6);
-      halo.material.opacity = fin * 0.09;
+      halo.material.opacity = fin * 0.05;
       rays.forEach((s, k) => {
-        s.material.uniforms.uOpacity.value = fin * (0.025 + 0.025 * Math.sin(lt * 1.3 + k * 1.7));
+        s.material.uniforms.uOpacity.value = fin * (0.015 + 0.012 * Math.sin(lt * 1.3 + k * 1.7));
         s.rotation.z = Math.PI + (k - 4) * 0.28 + Math.sin(lt * 0.2) * 0.05;
       });
-      back.intensity = 1200 + fin * 2500;
+      back.intensity = 900 + fin * 900;
       // glint sweeping across the type
       glint.intensity = 2500;
       glint.position.set(lerp(-60, 60, ((lt * 0.35) % 1.4) / 1.4), 6, 22);

@@ -227,3 +227,65 @@ export function skyDome(scene, dir, { zenith = 0x3b5a86, mid = 0xe9a66a, horizon
   scene.add(s);
   return s;
 }
+
+// Low-poly kalasha (fewer lathe segments) — for instanced/background temples.
+export function kalashaLP(h, mat, segs = 10) {
+  const pts = [[0, 0], [0.25, 0], [0.32, 0.12], [0.22, 0.3], [0.38, 0.45], [0.3, 0.62], [0.12, 0.7], [0.14, 0.78], [0.06, 0.95], [0, 1]]
+    .map(([x, y]) => new THREE.Vector2(x * h, y * h));
+  return new THREE.Mesh(new THREE.LatheGeometry(pts, segs), mat);
+}
+// Same silhouette as kit.shikhara but with a low-poly amalaka/kalasha (kit's amalaka is ~2.7k tris).
+export function shikharaLP({ height = 40, base = 12, layers = 26, mat, capMat, profile, rathas = 2, ribs = 10 } = {}) {
+  const grp = new THREE.Group();
+  const prof = profile || ((k) => base * (1 - 0.62 * Math.pow(k, 1.6)));
+  const geos = [];
+  const lh = height / layers;
+  for (let i = 0; i < layers; i++) {
+    const k = i / layers;
+    const w = prof(k);
+    const step = i % 3 === 2 ? 1.04 : 1;
+    const y = i * lh + lh / 2;
+    geos.push(new THREE.BoxGeometry(w * 2 * step, lh * 0.96, w * 2 * step).translate(0, y, 0));
+    for (let r = 1; r <= rathas; r++) {
+      const pw = w * (1 - r * 0.3);
+      const out = w + (w * 0.09) * (rathas - r + 1);
+      geos.push(new THREE.BoxGeometry(pw * 2, lh * 0.96, out * 2).translate(0, y, 0));
+      geos.push(new THREE.BoxGeometry(out * 2, lh * 0.96, pw * 2).translate(0, y, 0));
+    }
+  }
+  grp.add(new THREE.Mesh(mergeGeometries(geos), mat));
+  const topW = prof(1);
+  const am = kit.amalaka(topW * 1.35, topW * 0.9, capMat || mat, ribs);
+  am.position.y = height + topW * 0.4;
+  grp.add(am);
+  const k = kalashaLP(topW * 1.6, capMat || mat);
+  k.position.y = height + topW * 0.85;
+  grp.add(k);
+  kit.shadowAll(grp);
+  grp.userData.top = height + topW * 0.85 + topW * 1.6;
+  return grp;
+}
+export function pidhaLP({ base = 14, tiers = 7, tierH = 2.2, mat, capMat, ribs = 8 } = {}) {
+  const grp = new THREE.Group();
+  const geos = [];
+  for (let i = 0; i < tiers; i++) {
+    const w = base * (1 - i / (tiers + 1.5));
+    geos.push(new THREE.BoxGeometry(w, tierH * 0.55, w).translate(0, i * tierH + tierH * 0.275, 0));
+    geos.push(new THREE.BoxGeometry(w * 0.9, tierH * 0.45, w * 0.9).translate(0, i * tierH + tierH * 0.775, 0));
+  }
+  grp.add(new THREE.Mesh(mergeGeometries(geos), mat));
+  const topW = base * (1 - tiers / (tiers + 1.5));
+  const am = kit.amalaka(topW * 0.7, topW * 0.5, capMat || mat, ribs);
+  am.position.y = tiers * tierH + topW * 0.2;
+  grp.add(am);
+  const k = kalashaLP(topW * 0.9, capMat || mat);
+  k.position.y = tiers * tierH + topW * 0.45;
+  grp.add(k);
+  kit.shadowAll(grp);
+  return grp;
+}
+// Put an object (and children) on a render layer only (e.g. 1 = hidden from Water reflections).
+export function onLayer(obj, n) {
+  obj.traverse((o) => o.layers.set(n));
+  return obj;
+}

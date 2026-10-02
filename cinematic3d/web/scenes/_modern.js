@@ -337,3 +337,13 @@ export function carFleet(curve, { count = 40, speed = 0.02, lanes = [-1.8, 1.8],
 }
 
 export const lerpColor = (a, b, k, out = new THREE.Color()) => out.set(a).lerp(new THREE.Color(b), k);
+
+// kit.buildingMaterial's lit-window shader on a cheaper Lambert base (for big instanced cities).
+export function lambertBuilding(opts = {}) {
+  const std = kit.buildingMaterial(opts);
+  const m = new THREE.MeshLambertMaterial({ color: opts.color ?? 0x2a3240 });
+  m.userData.uniforms = std.userData.uniforms;
+  m.onBeforeCompile = std.onBeforeCompile;
+  m.customProgramCacheKey = () => 'bldL' + (opts.seed ?? 1);
+  return m;
+}

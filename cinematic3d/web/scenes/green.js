@@ -7,6 +7,7 @@ import { gradientSky, windTurbine, carGeometry, glowPoints, Bricks } from './_fu
 export default async function (env) {
   const { THREE, scene, camera, kit } = env;
   const { v3, seg, smooth, ease, clamp, lerp, rng, fbm, noise2, noise3, mergeGeometries } = kit;
+  const DBG = new URLSearchParams(location.search).get('dbg') || '';
   const R = 2500; // planet radius — the city sits on its top
   const PC = v3(0, -R, 0);
   const hill = (x, z) => {
@@ -36,7 +37,7 @@ export default async function (env) {
 
   // ---------------------------------------------------------------- ground cap (city + fields)
   const river = (z) => -96 + 26 * Math.sin(z / 130) + 10 * Math.sin(z / 47);
-  const GS = 1600;
+  const GS = 2000;
   const groundTex = kit.canvasTex(1024, 1024, (g, w) => {
     const k = w / GS;
     const P = (x) => (x + GS / 2) * k;
@@ -91,13 +92,11 @@ export default async function (env) {
     g.fillStyle = '#5d8e3e';
     for (let z = -800; z < 800; z += 4) g.fillRect(P(river(z) - 30), P(z), 60 * k, 4 * k + 1);
     // soft fade to the planet colour at the rim
-    g.globalCompositeOperation = 'destination-out';
-    const fade = g.createRadialGradient(P(0), P(0), 470 * k, P(0), P(0), 760 * k);
-    fade.addColorStop(0, 'rgba(0,0,0,0)');
-    fade.addColorStop(1, 'rgba(0,0,0,1)');
+    const fade = g.createRadialGradient(P(0), P(0), 600 * k, P(0), P(0), 960 * k);
+    fade.addColorStop(0, 'rgba(107,151,72,0)');
+    fade.addColorStop(1, 'rgba(107,151,72,1)');
     g.fillStyle = fade;
     g.fillRect(0, 0, w, w);
-    g.globalCompositeOperation = 'source-over';
   });
   groundTex.wrapS = groundTex.wrapT = THREE.ClampToEdgeWrapping;
   const capGeo = new THREE.PlaneGeometry(GS, GS, 160, 160).rotateX(-Math.PI / 2);
@@ -106,8 +105,7 @@ export default async function (env) {
     for (let i = 0; i < p.count; i++) p.setY(i, gy(p.getX(i), p.getZ(i)) + 0.05);
     capGeo.computeVertexNormals();
   }
-  const cap = new THREE.Mesh(capGeo, new THREE.MeshStandardMaterial({ map: groundTex, roughness: 0.95, transparent: true }));
-  cap.renderOrder = -1;
+  const cap = new THREE.Mesh(capGeo, new THREE.MeshStandardMaterial({ map: groundTex, roughness: 0.95 }));
   cap.receiveShadow = true;
   scene.add(cap);
 
@@ -142,7 +140,7 @@ export default async function (env) {
     }
     pg.setAttribute('color', new THREE.BufferAttribute(col, 3));
   }
-  const planet = new THREE.Mesh(pg, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0.0 }));
+  const planet = new THREE.Mesh(pg, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0.0 }));
   planet.position.copy(PC);
   planet.position.y -= 1.2;
   scene.add(planet);
@@ -385,7 +383,7 @@ export default async function (env) {
   // trees along streets, in parks, along the river
   const treePos = [];
   for (let i = -6; i <= 5; i++) {
-    for (let t = -290; t < 290; t += 11) {
+    for (let t = -290; t < 290; t += 14) {
       for (const side of [-1, 1]) {
         const c = 24 + 48 * i + side * 5.2;
         if (Math.hypot(c, t) < 285 && Math.abs(c - river(t)) > 30) treePos.push([c, gy(c, t), t]);
@@ -403,7 +401,7 @@ export default async function (env) {
     if (r() < 0.8) treePos.push([x, gy(x, z), z]);
   }
   // scattered countryside trees
-  for (let k = 0; k < 700; k++) {
+  for (let k = 0; k < 380; k++) {
     const a = r() * 6.28;
     const d = 320 + r() * 420;
     const x = Math.cos(a) * d;
@@ -756,6 +754,11 @@ export default async function (env) {
     grade: { contrast: 1.12, sat: 1.15, lift: 0x06121a, gain: 0xfff3e2, vig: 0.42, ca: 0.0012 },
     grain: 0.06,
     update(lt, I) {
+      if (DBG.includes('notrees')) trees.visible = false;
+      if (DBG.includes('noshadow')) sun.castShadow = false;
+      if (DBG.includes('noplanet')) planet.visible = false;
+      if (DBG.includes('nocap')) cap.visible = false;
+      if (DBG.includes('nobloomfx')) scene.fog = null;
       // ---------------- animation
       setPanels(lt);
       setCars(lt);
@@ -895,6 +898,7 @@ export default async function (env) {
         void u;
       }
       if (cut !== 5) camera.near = 0.5;
+      planet.visible = cut === 5;
       camera.updateProjectionMatrix();
       kit.shake(camera, lt, cut === 5 ? 0.0006 : 0.0012);
       // space fade

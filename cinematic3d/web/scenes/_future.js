@@ -109,10 +109,11 @@ export function keyCam(keys) {
     while (i < n - 2 && t > keys[i + 1].t) i++;
     let u = clamp((t - keys[i].t) / (keys[i + 1].t - keys[i].t));
     if (keys[i].ease) u = ease.inOutSine(u);
-    const A = keys[Math.max(0, i - 1)];
     const B = keys[i];
     const C = keys[i + 1];
-    const D = keys[Math.min(n - 1, i + 2)];
+    // keys closer than 0.1 s apart are hard cuts: don't let the spline bend across them
+    const A = i > 0 && B.t - keys[i - 1].t >= 0.1 ? keys[i - 1] : B;
+    const D = i + 2 < n && keys[i + 2].t - C.t >= 0.1 ? keys[i + 2] : C;
     const P = [0, 1, 2].map((k) => cr(A.p[k], B.p[k], C.p[k], D.p[k], u));
     const L = [0, 1, 2].map((k) => cr(A.l[k], B.l[k], C.l[k], D.l[k], u));
     camera.position.set(...P);

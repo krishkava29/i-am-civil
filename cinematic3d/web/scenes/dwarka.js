@@ -1,7 +1,7 @@
 // "…and to Lord Krishna's Dwarka — a timeless symbol of planning, construction and imagination."
 // Dawn over the Arabian Sea. The golden island city of Dwarka rises out of the water, sea cascading
 // off its concentric walls, while the camera skims the waves and cranes up to reveal its radial plan.
-import { projUV, merge, boxG, instanceGroup, mat4, glow, godRays, skyDome } from './_ancient.js';
+import { projUV, merge, boxG, instanceGroup, mat4, glow, godRays, skyDome, shikharaLP, pidhaLP, kalashaLP, onLayer } from './_ancient.js';
 
 export default async function (env) {
   const { THREE, scene, camera, kit } = env;
@@ -12,10 +12,12 @@ export default async function (env) {
   const SUN_AZ = 168;
   const S = kit.sky(env, { elevation: SUN_EL, azimuth: SUN_AZ, turbidity: 9, rayleigh: 2.6, mie: 0.007, mieG: 0.86, sun: 3.4, sunColor: 0xffc78a, shadow: 190, envIntensity: 0.75 });
   S.light.shadow.normalBias = 0.3;
+  S.light.shadow.mapSize.set(2048, 2048);
+  let shadowReady = false;
   S.sky.visible = false;
   skyDome(scene, S.dir, { zenith: 0x1d3358, mid: 0x9a6a58, horizon: 0xe8955a, below: 0x2a1e1a, halo: 0xff8a30, haloK: 1.1, haloPow: 8, diskK: 8 });
   scene.fog = new THREE.FogExp2(0xa8704c, 0.00045);
-  const ocean = kit.ocean(env, { color: 0x081a26, sunColor: 0xc08050, dir: S.dir, distortion: 3.2, res: 512 });
+  const ocean = kit.ocean(env, { color: 0x081a26, sunColor: 0xc08050, dir: S.dir, distortion: 3.2, res: 256 });
   ocean.mesh.material.uniforms.size.value = 1.3;
   scene.add(new THREE.HemisphereLight(0xffd6a8, 0x2a2018, 0.55));
 
@@ -103,13 +105,15 @@ export default async function (env) {
     im.castShadow = im.receiveShadow = true;
     city.add(im);
   }
+  onLayer(merlonIM, 1);
+  merlonIM.castShadow = false;
   // bastion tower template (10 units tall wall scale)
   const tower = new THREE.Group();
   tower.add(new THREE.Mesh(projUV(new THREE.CylinderGeometry(3.6, 4.2, 13, 16).translate(0, 6.5, 0), 4), wallMat));
   tower.add(new THREE.Mesh(new THREE.CylinderGeometry(4.3, 4.3, 1, 16).translate(0, 13.3, 0), wallMat));
   const dome = new THREE.Mesh(new THREE.SphereGeometry(2.8, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2).translate(0, 13.8, 0), gold);
   tower.add(dome);
-  const finial = kit.kalasha(1.6, gold);
+  const finial = kalashaLP(1.6, gold);
   finial.position.y = 16.3;
   tower.add(finial);
   city.add(instanceGroup(tower, towerMs));
@@ -117,12 +121,12 @@ export default async function (env) {
   const gate = new THREE.Group();
   for (const sx of [-1, 1]) {
     gate.add(new THREE.Mesh(projUV(boxG(5, 16, 7, sx * 6.5, 8, 0), 4), wallMat));
-    const c = kit.pidha({ base: 6, tiers: 4, tierH: 1.2, mat: wallMat, capMat: gold });
+    const c = pidhaLP({ base: 6, tiers: 4, tierH: 1.2, mat: wallMat, capMat: gold });
     c.position.set(sx * 6.5, 16, 0);
     gate.add(c);
   }
   gate.add(new THREE.Mesh(projUV(boxG(18, 4, 7.4, 0, 14, 0), 4), wallMat));
-  const gr = kit.pidha({ base: 9, tiers: 5, tierH: 1.3, mat: cream, capMat: gold });
+  const gr = pidhaLP({ base: 9, tiers: 5, tierH: 1.3, mat: cream, capMat: gold });
   gr.position.set(0, 16, 0);
   gate.add(gr);
   city.add(instanceGroup(gate, gateMs));
@@ -130,10 +134,10 @@ export default async function (env) {
   // ------------------------------------------------------------ temples (instanced)
   const templeT = new THREE.Group();
   templeT.add(new THREE.Mesh(projUV(boxG(22, 3, 22, 0, 1.5, 0), 6), wallMat));
-  const sh = kit.shikhara({ height: 30, base: 7, layers: 24, mat: cream, capMat: gold, rathas: 2 });
+  const sh = shikharaLP({ height: 30, base: 7, layers: 24, mat: cream, capMat: gold, rathas: 2 });
   sh.position.y = 3;
   templeT.add(sh);
-  const md = kit.pidha({ base: 11, tiers: 5, tierH: 1.6, mat: cream, capMat: gold });
+  const md = pidhaLP({ base: 11, tiers: 5, tierH: 1.6, mat: cream, capMat: gold });
   md.position.set(0, 3, 12);
   templeT.add(md);
   const templeMs = [];
@@ -182,12 +186,12 @@ export default async function (env) {
     houseIM.setColorAt(i, houseCols[i]);
   });
   houseIM.castShadow = houseIM.receiveShadow = true;
-  city.add(houseIM);
+  city.add(onLayer(houseIM, 1));
   const domeIM = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), gold, domeMs.length);
   domeMs.forEach((m, i) => domeIM.setMatrixAt(i, m));
   domeIM.castShadow = true;
-  city.add(domeIM);
-  city.add(instanceGroup(templeT, templeMs));
+  city.add(onLayer(domeIM, 1));
+  city.add(onLayer(instanceGroup(templeT, templeMs), 1));
 
   // palaces on the diagonals between inner and middle wall
   const palace = new THREE.Group();
@@ -208,7 +212,7 @@ export default async function (env) {
     palMs.push(mat4(Math.sin(a) * 62, TOP, Math.cos(a) * 62, 1, a));
     palMs.push(mat4(Math.sin(b) * 62, TOP, Math.cos(b) * 62, 0.85, b));
   }
-  city.add(instanceGroup(palace, palMs));
+  city.add(onLayer(instanceGroup(palace, palMs), 1));
 
   // ------------------------------------------------------------ central precinct: the great temple
   const centre = new THREE.Group();
@@ -226,11 +230,11 @@ export default async function (env) {
   const mand = kit.pidha({ base: 17, tiers: 7, tierH: 2, mat: cream, capMat: gold });
   mand.position.set(0, PLAT, 17);
   centre.add(mand);
-  const mand2 = kit.pidha({ base: 12, tiers: 5, tierH: 1.8, mat: cream, capMat: gold });
+  const mand2 = pidhaLP({ base: 12, tiers: 5, tierH: 1.8, mat: cream, capMat: gold });
   mand2.position.set(0, TOP + 6, 27);
   centre.add(mand2);
   for (const [x, z] of [[-19, -19], [19, -19], [-19, 19], [19, 19]]) {
-    const s2 = kit.shikhara({ height: 22, base: 4.2, layers: 18, mat: cream, capMat: gold });
+    const s2 = shikharaLP({ height: 22, base: 4.2, layers: 18, mat: cream, capMat: gold });
     s2.position.set(x, TOP + 6, z);
     centre.add(s2);
   }
@@ -249,7 +253,7 @@ export default async function (env) {
   // ------------------------------------------------------------ planning lines (radial plan reveal)
   const planMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffc56a).multiplyScalar(3), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
   const plan = new THREE.Group();
-  city.add(plan);
+  city.add(onLayer(plan, 1));
   const spokes = [];
   for (let k = 0; k < 8; k++) {
     const a = (k / 8) * Math.PI * 2;
@@ -281,9 +285,9 @@ export default async function (env) {
   }
   const spray = kit.particles({ count: N, box: [1, 1, 1], center: [0, 0, 0], size: 1.6, color: '#f2f8ff', opacity: 0.9, seed: 3 });
   spray.material.fog = true;
-  scene.add(spray);
+  scene.add(onLayer(spray, 1));
   const mist = kit.particles({ count: 900, box: [1, 1, 1], center: [0, 0, 0], size: 26, color: '#ffe6cc', opacity: 0.08, seed: 4 });
-  scene.add(mist);
+  scene.add(onLayer(mist, 1));
   const foamTex = kit.canvasTex(1024, 64, (g, w, h) => {
     const r = rng(9);
     g.clearRect(0, 0, w, h);
@@ -315,10 +319,12 @@ export default async function (env) {
   // ------------------------------------------------------------ god rays, birds, dust
   const rays = godRays(scene, S.dir.clone().multiplyScalar(900).add(v3(0, 40, 0)), v3(0, 0, 250), { count: 9, spread: 260, radius: 70, color: 0xffc98a, opacity: 0.05, seed: 8 });
   const birds = kit.particles({ count: 40, box: [120, 30, 60], center: [0, 0, 0], size: 1.6, color: '#2a1a10', opacity: 0.9, additive: false, seed: 12 });
-  scene.add(birds);
+  scene.add(onLayer(birds, 1));
   const motes = kit.particles({ count: 800, box: [200, 60, 200], center: [0, 0, 0], size: 0.5, color: '#ffd8a0', opacity: 0.6, seed: 13 });
-  scene.add(motes);
+  scene.add(onLayer(motes, 1));
 
+  camera.layers.enable(1);
+  onLayer(plan, 1);
   const cam = kit.rig(
     [[-40, 2.4, 470], [-28, 4, 380], [-8, 11, 305], [26, 48, 265], [58, 130, 240], [62, 230, 205]],
     [[0, 32, 0], [0, 34, 0], [0, 38, 0], [0, 30, 0], [0, 12, 0], [0, 0, -8]]
@@ -331,13 +337,17 @@ export default async function (env) {
     return 1 - Math.pow(1 - x, 2.2);
   };
 
-  const OFF = 'shadow';
-  if (OFF.includes('ocean')) ocean.mesh.visible = false;
-  if (OFF.includes('rays')) rays.visible = false;
-  if (OFF.includes('parts')) { spray.visible = false; mist.visible = false; motes.visible = false; }
-  if (OFF.includes('glow')) { sunGlow.visible = false; sunCore.visible = false; }
-  if (OFF.includes('shadow')) S.light.castShadow = false;
-  if (OFF.includes('city')) city.visible = false;
+  rays.visible = false;
+  const BENCH = (o) => {
+    const OFF = globalThis.__OFF || '';
+    ocean.mesh.visible = !OFF.includes('ocean');
+    for (const p of [spray, mist, motes]) p.visible = !OFF.includes('parts');
+    sunGlow.visible = sunCore.visible = !OFF.includes('glow');
+    S.light.castShadow = !OFF.includes('shadow');
+    city.visible = !OFF.includes('city');
+    houseIM.visible = !OFF.includes('houses');
+    foam.visible = !OFF.includes('foam');
+  };
   return {
     bloom: { strength: 0.6, radius: 0.5, threshold: 0.9 },
     exposure: 0.8,
@@ -345,9 +355,20 @@ export default async function (env) {
     update(lt, I) {
       const T = I.dur;
       ocean.tick(lt);
+      BENCH();
       const k = riseK(lt);
       const cy = -DEPTH * (1 - k);
-      city.position.y = cy;
+      // The city stays put in world space and the sea + camera move down instead (equivalent picture),
+      // so the shadow map is identical every frame and is rendered only once per browser session.
+      const off = -cy;
+      ocean.mesh.position.y = off;
+      foam.position.y = 0.25 + off;
+      for (const p of [spray, mist, birds, motes]) p.position.y = off;
+      env.renderer.shadowMap.autoUpdate = false;
+      if (!shadowReady) {
+        env.renderer.shadowMap.needsUpdate = true;
+        shadowReady = true;
+      }
       const vel = (riseK(lt + 0.05) - riseK(lt - 0.05)) / 0.1; // 0..~0.4 per s
       const wet = 1 - smooth(lt, RISE1 - 1.5, T);
       wetMats.forEach((m, i) => (m.roughness = lerp(dryRough[i], 0.18, wet)));
@@ -413,11 +434,13 @@ export default async function (env) {
       // camera: skim the waves, then crane up as the city surfaces
       const u = 0.35 * seg(lt, 0, T) + 0.65 * ease.inOut(seg(lt, 0.4, T));
       cam(camera, u);
+      camera.position.y += off;
       camera.fov = lerp(30, 40, smooth(lt, 2, T));
       camera.updateProjectionMatrix();
       kit.shake(camera, lt, 0.0025 * (1 - smooth(lt, 2, 5)) + 0.0008, 1.6);
     },
     overlay(g, lt, I, { ui }) {
+      env.renderer.shadowMap.autoUpdate = true; // restore global state for other shots
       ui.label(g, lt, { title: 'DWARKA', sub: 'The legendary city of Lord Krishna', at: 1.1, dur: I.dur - 2.2 });
     }
   };

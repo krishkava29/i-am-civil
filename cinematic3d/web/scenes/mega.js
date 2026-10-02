@@ -4,7 +4,7 @@
 //  A) multi-level highway interchange with light trails   B) cable-stayed bridge over the river at dusk
 //  C) tunnel boring machine cutter head with sparks        D) skyscrapers growing with tower cranes on top
 //  E) epic wide night skyline (interchange + bridge + towers), camera pulling back and up.
-import { sweep, ribbon, trailMaterial, lampRow, frameAt, skyDome, iblFrom, beams, mergedCrane, mergeByMaterial } from './_modern.js';
+import { sweep, ribbon, trailMaterial, lampRow, frameAt, skyDome, iblFrom, beams, mergedCrane, mergeByMaterial, lambertBuilding } from './_modern.js';
 
 export default async function (env) {
   const { THREE, scene, camera, kit } = env;
@@ -29,7 +29,7 @@ export default async function (env) {
   const darkWater = new THREE.Mesh(new THREE.PlaneGeometry(30000, 30000).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x03060a, metalness: 0.8, roughness: 0.38, envMapIntensity: 0.4 }));
   darkWater.position.y = -2;
   scene.add(darkWater);
-  const landM = new THREE.MeshStandardMaterial({ color: 0x15171c, roughness: 0.95 });
+  const landM = new THREE.MeshLambertMaterial({ color: 0x15171c });
   for (const [x0, x1] of [[-6000, RIVER[0]], [RIVER[1], 7000]]) {
     const land = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, 4, 14000), landM);
     land.position.set((x0 + x1) / 2, -2, 0);
@@ -39,7 +39,7 @@ export default async function (env) {
   const TOWERS = [[120, -470], [230, -560], [40, -620], [180, -720], [320, -430], [-60, -480], [290, -700], [80, -830]];
   const nearTower = (x, z) => TOWERS.some(([tx, tz]) => Math.hypot(x - tx, z - tz) < 70);
   const avoid = (x, z) => (x > RIVER[0] - 60 && x < RIVER[1] + 60) || Math.abs(z) < 45 || Math.abs(x) < 40 || Math.hypot(x, z) < 430 || nearTower(x, z);
-  const cityMat = kit.buildingMaterial({ color: 0x1b2029, lit: 0xffcf94, litRatio: 0.34, emissive: 1.1, seed: 4, floorH: 3.5, bayW: 3 });
+  const cityMat = lambertBuilding({ color: 0x1b2029, lit: 0xffcf94, litRatio: 0.34, emissive: 1.1, seed: 4, floorH: 3.5, bayW: 3 });
   const cityW = kit.city({ count: 1500, area: [6000, 6000], center: [-1800, -600], minH: 10, maxH: 95, footprint: [16, 34], mat: cityMat, seed: 5, avoid });
   const cityE = kit.city({ count: 700, area: [3600, 6000], center: [3200, -600], minH: 10, maxH: 120, footprint: [16, 36], mat: cityMat, seed: 6, avoid });
   scene.add(cityW, cityE);
@@ -62,7 +62,7 @@ export default async function (env) {
   }
 
   // ---------------------------------------------------------------- roads
-  const concrete = new THREE.MeshStandardMaterial({ color: 0x8d8d8c, roughness: 0.8 });
+  const concrete = new THREE.MeshLambertMaterial({ color: 0x8d8d8c });
   const laneTex = (lanes) => {
     const t = kit.canvasTex(64, 256, (g, w, h) => {
       g.fillStyle = '#26282c';
@@ -72,7 +72,7 @@ export default async function (env) {
       g.fillRect(0, h * 0.97 - 3, w, 3);
       for (let k = 1; k < lanes; k++) g.fillRect(0, (h * k) / lanes, w * 0.45, 3);
     }, { repeat: [1 / 12, 1] });
-    return new THREE.MeshStandardMaterial({ map: t, roughness: 0.7 });
+    return new THREE.MeshLambertMaterial({ map: t });
   };
   const trails = [];
   const pillarPts = [];
@@ -253,15 +253,15 @@ export default async function (env) {
       g.stroke();
     }
   }, { repeat: [1, TL / 1.6] });
-  const tube = new THREE.Mesh(new THREE.CylinderGeometry(R, R, TL, 48, 1, true).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ map: segTex, side: THREE.BackSide, roughness: 0.85 }));
+  const tube = new THREE.Mesh(new THREE.CylinderGeometry(R, R, TL, 48, 1, true).rotateX(Math.PI / 2), new THREE.MeshLambertMaterial({ map: segTex, side: THREE.BackSide }));
   tube.position.z = -TL / 2;
   tunnel.add(tube);
   // floor, rails, conveyor, vent duct
   const steel = new THREE.MeshStandardMaterial({ color: 0x8a8f96, metalness: 0.8, roughness: 0.35 });
-  const ductM = new THREE.MeshStandardMaterial({ color: 0x8a7a2a, roughness: 0.7 });
-  tunnel.add(kit.box(9, 0.6, TL, new THREE.MeshStandardMaterial({ color: 0x4a4744, roughness: 0.95 }), 0, -R + 1.6, -TL / 2, false));
+  const ductM = new THREE.MeshLambertMaterial({ color: 0x8a7a2a });
+  tunnel.add(kit.box(9, 0.6, TL, new THREE.MeshLambertMaterial({ color: 0x4a4744 }), 0, -R + 1.6, -TL / 2, false));
   for (const x of [-0.75, 0.75]) tunnel.add(kit.box(0.15, 0.2, TL, steel, x, -R + 2.0, -TL / 2, false));
-  tunnel.add(kit.box(1.2, 0.5, TL, new THREE.MeshStandardMaterial({ color: 0x222222, roughness: 0.8 }), 3.6, -R + 3.4, -TL / 2, false));
+  tunnel.add(kit.box(1.2, 0.5, TL, new THREE.MeshLambertMaterial({ color: 0x222222 }), 3.6, -R + 3.4, -TL / 2, false));
   const duct = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, TL, 16).rotateX(Math.PI / 2), ductM);
   duct.position.set(-2.6, R - 2.0, -TL / 2);
   tunnel.add(duct);

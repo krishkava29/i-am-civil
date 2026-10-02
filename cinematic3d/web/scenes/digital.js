@@ -69,8 +69,9 @@ export default async function (env) {
   // light trails on bank roads
   const streams = [];
   for (const [x, sp, col] of [[-150, 0.012, 0xfff1d8], [-158, -0.01, 0xff5a3a], [150, 0.011, 0xfff1d8], [158, -0.012, 0xff5a3a]]) {
-    const cv = new THREE.LineCurve3(v3(x, 2.4, 300), v3(x, 2.4, -1600));
-    const st = kit.trafficStream(cv, { count: 140, color: col, size: 0.45, speed: sp, seed: x + 1000, intensity: 5 });
+    // kit.trafficStream needs a positive speed: reverse the curve instead
+    const cv = sp > 0 ? new THREE.LineCurve3(v3(x, 2.4, 300), v3(x, 2.4, -1600)) : new THREE.LineCurve3(v3(x, 2.4, -1600), v3(x, 2.4, 300));
+    const st = kit.trafficStream(cv, { count: 140, color: col, size: 0.45, speed: Math.abs(sp), seed: x + 1000, intensity: 5 });
     scene.add(st);
     streams.push(st);
   }

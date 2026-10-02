@@ -49,10 +49,12 @@ export default async function (env) {
       rock: '#6f675c', snow: '#f4f6fa'
     }
   });
+  ground.castShadow = false;
   scene.add(ground);
   // river
-  const river = kit.ocean(env, { color: 0x1d5a5a, sunColor: 0xffffff, dir: S.dir, distortion: 1.2, y: -1.5, size: 6000, res: 256 });
-  river.mesh.material.uniforms.size.value = 8;
+  const river = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x1f5a58, metalness: 0.6, roughness: 0.18 }));
+  river.position.y = -1.5;
+  scene.add(river);
   // pines on the gentler slopes
   {
     const r = rng(17);
@@ -179,7 +181,7 @@ export default async function (env) {
   const clouds = [];
   const cr = rng(9);
   for (let i = 0; i < 16; i++) {
-    const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTex, transparent: true, opacity: 0.55 + cr() * 0.3, depthWrite: false, fog: true }));
+    const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTex, transparent: true, opacity: 0.35 + cr() * 0.25, depthWrite: false, fog: true }));
     const s = 220 + cr() * 380;
     m.scale.set(s, s * 0.45, 1);
     m.position.set((cr() - 0.5) * 2600, 420 + cr() * 600, 700 + cr() * 1600);
@@ -197,7 +199,6 @@ export default async function (env) {
     exposure: 0.52,
     grade: { lift: 0x0a141e, gain: 0xfff6ea, contrast: 1.12, sat: 1.12, vig: 0.5 },
     update(lt, I) {
-      river.tick(lt);
       for (const c of clouds) c.position.x = c.userData.x0 + lt * c.userData.v;
       // train crossing (front moving +x)
       tr.position.set(-200 + lt * 30, DECK + 0.35, 0);
