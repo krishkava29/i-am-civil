@@ -366,6 +366,7 @@ export default async function (env) {
   };
   mkLeaves(leafStatic);
   const heroLeafMesh = mkLeaves(heroLeaves);
+  heroLeafMesh.frustumCulled = false;
   // garden roofs: green slab + shrubs
   {
     const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0x5d9a3c, roughness: 0.9 }), gardenRoofs.length);
@@ -441,6 +442,7 @@ export default async function (env) {
   const panelMat = new THREE.MeshStandardMaterial({ map: panelTex, color: 0xffffff, roughness: 0.18, metalness: 0.65, envMapIntensity: 1.6 });
   const panelIM = new THREE.InstancedMesh(new THREE.BoxGeometry(3.1, 0.12, 2.2), panelMat, panels.length);
   panelIM.castShadow = true;
+  panelIM.frustumCulled = false;
   panelIM.receiveShadow = true;
   scene.add(panelIM);
   // panel stands
@@ -525,6 +527,7 @@ export default async function (env) {
     carIM.setColorAt(i, new THREE.Color(carCols[(r() * carCols.length) | 0]));
   }
   carIM.castShadow = true;
+  carIM.frustumCulled = false;
   scene.add(carIM);
   const setCars = (lt) => {
     const m4 = new THREE.Matrix4();

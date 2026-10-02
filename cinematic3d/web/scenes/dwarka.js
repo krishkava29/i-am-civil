@@ -331,6 +331,13 @@ export default async function (env) {
     return 1 - Math.pow(1 - x, 2.2);
   };
 
+  const OFF = 'shadow';
+  if (OFF.includes('ocean')) ocean.mesh.visible = false;
+  if (OFF.includes('rays')) rays.visible = false;
+  if (OFF.includes('parts')) { spray.visible = false; mist.visible = false; motes.visible = false; }
+  if (OFF.includes('glow')) { sunGlow.visible = false; sunCore.visible = false; }
+  if (OFF.includes('shadow')) S.light.castShadow = false;
+  if (OFF.includes('city')) city.visible = false;
   return {
     bloom: { strength: 0.6, radius: 0.5, threshold: 0.9 },
     exposure: 0.8,

@@ -328,7 +328,7 @@ export function blueprint(parts, { color = 0xffc35a, intensity = 3 } = {}) {
     fragmentShader: `uniform vec3 uColor; uniform float uOp, uRev; varying vec3 vW; varying vec3 vN; varying vec3 vV;
       void main(){ float r = step(vW.y, uRev); float f = pow(1.0-abs(dot(normalize(vN), vV)), 2.0);
       float grid = max(step(0.93, fract(vW.x*4.0)), step(0.93, fract(vW.y*4.0)));
-      gl_FragColor = vec4(uColor*(0.25+f*1.2+grid*0.5), uOp*r*0.55); }`
+      gl_FragColor = vec4(uColor*(0.2+f*0.9+grid*0.6), uOp*r*0.16); }`
   });
   const grp = new THREE.Group();
   const lines = new THREE.LineSegments(lineGeo, lineMat);

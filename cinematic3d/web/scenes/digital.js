@@ -28,7 +28,7 @@ export default async function (env) {
   const holoLight = new THREE.PointLight(0x39d8ff, 60, 0, 2);
   holoLight.position.set(0, 7, -5);
   scene.add(holoLight);
-  const water = kit.ocean(env, { color: 0x03121f, sunColor: 0x6fbfff, dir: v3(-0.3, 0.5, -1), distortion: 2.2, res: 512 });
+  const water = kit.ocean(env, { color: 0x03121f, sunColor: 0x2a5f8a, dir: v3(-0.3, 0.5, -1), distortion: 1.6, res: 512 });
 
   // land on both banks + embankments
   const landMat = new THREE.MeshStandardMaterial({ color: 0x0b1118, roughness: 0.9 });
@@ -54,7 +54,7 @@ export default async function (env) {
     vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }',
     fragmentShader: `uniform float uR, uT; uniform vec2 uC; varying vec3 vW;
       void main(){ vec2 p = vW.xz; float d = length(p - uC);
-        vec2 g = abs(fract(p/30.0 - 0.5) - 0.5) * 30.0; float line = 1.0 - smoothstep(0.0, 0.9, min(g.x, g.y));
+        vec2 q = p/30.0; vec2 gw = max(fwidth(q), vec2(1e-4)); vec2 gg = abs(fract(q - 0.5) - 0.5)/gw; float line = 1.0 - clamp(min(gg.x, gg.y)/1.2, 0.0, 1.0);
         float inside = smoothstep(uR, uR - 60.0, d);
         float front = smoothstep(40.0, 0.0, abs(d - uR)) * step(1.0, uR);
         float pulse = 0.5 + 0.5*sin(d*0.05 - uT*6.0);
@@ -160,7 +160,7 @@ export default async function (env) {
         float hot = exp(-d*d/(2.0*18.0*18.0)) * uRisk * (1.0 - uFix);
         float v = clamp(base*(1.0-uFix*0.6) + hot, 0.0, 1.0);
         vec3 c = ramp(v); if (uFix > 0.0) c = mix(c, vec3(0.15,1.0,0.45), uFix*exp(-d*d/(2.0*22.0*22.0)));
-        gl_FragColor = vec4(c*1.6, uOp*0.75); }`
+        gl_FragColor = vec4(c*2.4, uOp*0.9); }`
   });
   const heat = new THREE.Mesh(new THREE.BoxGeometry(300, 0.6, 20.5).translate(0, 17.6, 0), heatMat);
   twin.add(heat);
@@ -265,6 +265,7 @@ export default async function (env) {
   const nodeMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x6ff0ff).multiplyScalar(3) });
   const nodeGeo = new THREE.SphereGeometry(0.9, 12, 8);
   const realNodes = new THREE.InstancedMesh(nodeGeo, nodeMat, nodesL.length);
+  realNodes.frustumCulled = false;
   real.add(realNodes);
   const pulses = glowPoints(nodesL.length * 2, { size: 1, sprite: kit.glowSprite('#7ff4ff', 0.2) });
   scene.add(pulses);
@@ -316,7 +317,7 @@ export default async function (env) {
     fragmentShader: 'uniform float uT, uOp; varying float vPh; void main(){ float p = pow(0.5+0.5*sin(vPh*3.0 - uT*5.0), 6.0); gl_FragColor = vec4(mix(vec3(0.2,0.6,1.0), vec3(0.7,1.0,1.0), p)*(0.35 + p*1.8), uOp*0.8); }'
   });
   ai.add(new THREE.LineSegments(lg, aiLineMat));
-  const aiNodes = glowPoints(all.length, { size: 0.22, sprite: kit.glowSprite('#cffcff', 0.3) });
+  const aiNodes = glowPoints(all.length, { size: 0.32, sprite: kit.glowSprite('#cffcff', 0.3) });
   all.forEach((p, i) => {
     aiNodes.userData.pos.set([p.x, p.y, p.z], i * 3);
   });
@@ -486,9 +487,9 @@ export default async function (env) {
       }
       // AI sphere: brief flash in beat 4, then centre stage in line 3 beside the engineer
       const aiOn = Math.max(beat === 4 ? 1 : 0, smooth(lt, L3 - 0.3, L3 + 1.0));
-      const aiPos = beat === 4 ? v3(0, 9.3, -6) : v3(0, 6.4, -4.4);
+      const aiPos = beat === 4 ? v3(0, 10.2, -6) : v3(0, 6.4, -4.4);
       ai.position.copy(aiPos);
-      ai.scale.setScalar((beat === 4 ? 1.3 : 2.1) * (0.4 + 0.6 * ease.outBack(clamp(aiOn))));
+      ai.scale.setScalar((beat === 4 ? 1.9 : 2.1) * (0.4 + 0.6 * ease.outBack(clamp(aiOn))));
       ai.rotation.y = lt * 0.35;
       ai.rotation.x = 0.3;
       aiLineMat.uniforms.uOp.value = aiOn;
@@ -522,8 +523,8 @@ export default async function (env) {
       } else if (beat === 0) {
         const u = seg(lt, l1, l1 + f);
         const a = 0.7 + u * 0.4;
-        camera.position.set(T0.x + Math.sin(a) * 11, T0.y + 3.2, T0.z + Math.cos(a) * 11);
-        camera.lookAt(T0.x, T0.y + 1.2, T0.z);
+        camera.position.set(T0.x + Math.sin(a) * 12.5, T0.y + 3.6, T0.z + Math.cos(a) * 12.5);
+        camera.lookAt(T0.x, T0.y + 2.2, T0.z);
         camera.fov = 40;
       } else if (beat === 1) {
         const u = seg(lt, l1 + f, l1 + 2 * f);
@@ -531,8 +532,8 @@ export default async function (env) {
         camera.lookAt(-3.5, 9.5, -60);
         camera.fov = 40;
       } else if (beat === 2) {
-        camera.position.copy(dp).add(v3(-3.6, 1.4, 5.2));
-        camera.lookAt(dp.x + 2, dp.y - 3, dp.z);
+        camera.position.copy(dp).add(v3(-4.2, -0.4, 4.6));
+        camera.lookAt(dp.x + 0.6, dp.y - 1.0, dp.z);
         camera.fov = 44;
       } else if (beat === 3) {
         const u = seg(lt, l1 + 3 * f, l1 + 4 * f);
@@ -556,10 +557,10 @@ export default async function (env) {
         camera.fov = 38;
       } else {
         const u = ease.inOutSine(seg(lt, L3 - 0.4, I.dur));
-        const a = lerp(1.25, 1.0, u);
-        const rad = lerp(8.5, 10.5, u);
-        camera.position.set(Math.sin(a) * rad, lerp(5.0, 5.9, u), -1.5 + Math.cos(a) * rad);
-        camera.lookAt(-6, lerp(5.6, 6.0, u), -1.6);
+        const a = lerp(1.38, 1.2, u);
+        const rad = lerp(6.2, 7.4, u);
+        camera.position.set(Math.sin(a) * rad, lerp(5.0, 5.6, u), -1.6 + Math.cos(a) * rad);
+        camera.lookAt(-4, lerp(5.7, 6.0, u), -1.6);
         camera.fov = 40;
       }
       camera.updateProjectionMatrix();
