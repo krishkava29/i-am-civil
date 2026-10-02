@@ -15,7 +15,7 @@ export default async function (env) {
   const domeOpts = { zenith: 0x050b1c, horizon: 0x24304e, glow: 0xff7a3c, sunDir: sunD, glowPow: 7, glowAmt: 0.55, stars: 0.5, ground: 0x0a0d14 };
   const dome = skyDome(domeOpts);
   scene.add(dome);
-  iblFrom(env.renderer, [skyDome({ ...domeOpts, zenith: 0x0d1630, horizon: 0x3a4466, glowAmt: 0.9, stars: 0 })], 0.7, scene);
+  iblFrom(env.renderer, [skyDome({ ...domeOpts, zenith: 0x0d1630, horizon: 0x3a4466, glowAmt: 0.5, glowPow: 4, stars: 0 })], 0.7, scene);
   const hemi = new THREE.HemisphereLight(0x6f86c0, 0x141210, 0.7);
   scene.add(hemi);
   const key = new THREE.DirectionalLight(0xffb27a, 0.6);
@@ -26,6 +26,9 @@ export default async function (env) {
   const RIVER = [420, 1300];
   const water = kit.ocean(env, { color: 0x050f18, sunColor: 0xffa060, dir: v3(sunD.x, 0.2, sunD.z), distortion: 1.4, y: -2, size: 30000 });
   water.mesh.material.uniforms.size.value = 5;
+  const darkWater = new THREE.Mesh(new THREE.PlaneGeometry(30000, 30000).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x03060a, metalness: 0.8, roughness: 0.38, envMapIntensity: 0.4 }));
+  darkWater.position.y = -2;
+  scene.add(darkWater);
   const landM = new THREE.MeshStandardMaterial({ color: 0x15171c, roughness: 0.95 });
   for (const [x0, x1] of [[-6000, RIVER[0]], [RIVER[1], 7000]]) {
     const land = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, 4, 14000), landM);
@@ -141,7 +144,7 @@ export default async function (env) {
   const bridge = new THREE.Group();
   scene.add(bridge);
   const pylonM = new THREE.MeshStandardMaterial({ color: 0xb9b6ae, roughness: 0.7, emissive: 0x3a3022, emissiveIntensity: 0.6 });
-  const cableM = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3, metalness: 0.4, emissive: 0xfff1d8, emissiveIntensity: 1.4 });
+  const cableM = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3, metalness: 0.4, emissive: 0xfff1d8, emissiveIntensity: 2.0 });
   const cablePairs = [];
   const PYL = [650, 1070];
   const TOP = DECKB + 125;
@@ -202,7 +205,8 @@ export default async function (env) {
       gs.push(new THREE.BoxGeometry(w * 0.3, 10, (round ? w : d) * 0.3).translate(0, 17, 0)); // core rising ahead
       for (const cx of [-0.45, 0.45]) for (const cz of [-0.45, 0.45]) ls.push(new THREE.SphereGeometry(0.7, 6, 4).translate(cx * w, 12.5, cz * (round ? w : d)));
       top.add(new THREE.Mesh(mergeGeometries(gs), skelM), new THREE.Mesh(mergeGeometries(ls), workLight));
-      const crane = mergedCrane({ h: 46, jib: 55, color: [0xf2b51d, 0xe8e8e8, 0xd94a1e, 0xf2b51d][towers.filter((q) => q.building).length] });
+      const cc = [0xf2b51d, 0xe8e8e8, 0xd94a1e, 0xf2b51d][towers.filter((q) => q.building).length];
+      const crane = mergedCrane({ h: 46, jib: 55, mat: new THREE.MeshStandardMaterial({ color: cc, roughness: 0.5, metalness: 0.3, emissive: cc, emissiveIntensity: 0.35 }) });
       crane.position.set(w * 0.18, 16, -d * 0.1);
       top.add(crane);
       scene.add(top);
@@ -254,7 +258,7 @@ export default async function (env) {
   tunnel.add(tube);
   // floor, rails, conveyor, vent duct
   const steel = new THREE.MeshStandardMaterial({ color: 0x8a8f96, metalness: 0.8, roughness: 0.35 });
-  const ductM = new THREE.MeshStandardMaterial({ color: 0xe8d23a, roughness: 0.6 });
+  const ductM = new THREE.MeshStandardMaterial({ color: 0x8a7a2a, roughness: 0.7 });
   tunnel.add(kit.box(9, 0.6, TL, new THREE.MeshStandardMaterial({ color: 0x4a4744, roughness: 0.95 }), 0, -R + 1.6, -TL / 2, false));
   for (const x of [-0.75, 0.75]) tunnel.add(kit.box(0.15, 0.2, TL, steel, x, -R + 2.0, -TL / 2, false));
   tunnel.add(kit.box(1.2, 0.5, TL, new THREE.MeshStandardMaterial({ color: 0x222222, roughness: 0.8 }), 3.6, -R + 3.4, -TL / 2, false));
@@ -273,7 +277,7 @@ export default async function (env) {
   // TBM: shield + rotating cutter head at the far end
   const TBMZ = -TL + 14;
   const shieldM = new THREE.MeshStandardMaterial({ color: 0x3f6f8a, metalness: 0.7, roughness: 0.35 });
-  const headM = new THREE.MeshStandardMaterial({ color: 0x9aa0a6, metalness: 0.9, roughness: 0.3 });
+  const headM = new THREE.MeshStandardMaterial({ color: 0x8c8f92, metalness: 0.35, roughness: 0.5 });
   const shield = new THREE.Mesh(new THREE.CylinderGeometry(R - 0.3, R - 0.3, 12, 40, 1, true).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x2e4f63, metalness: 0.7, roughness: 0.4, side: THREE.DoubleSide }));
   shield.position.z = TBMZ + 6;
   tunnel.add(shield);
@@ -308,13 +312,13 @@ export default async function (env) {
       const rad = 2 + dr() * (R - 2.6);
       discs.push(new THREE.BoxGeometry(0.3, 0.3, 0.5).translate(Math.cos(a) * rad, Math.sin(a) * rad, 1.0).toNonIndexed());
     }
-    head.add(new THREE.Mesh(mergeGeometries(discs), new THREE.MeshStandardMaterial({ color: 0xcfc6b8, metalness: 0.9, roughness: 0.25 })));
+    head.add(new THREE.Mesh(mergeGeometries(discs), new THREE.MeshStandardMaterial({ color: 0xd8cfc0, metalness: 0.4, roughness: 0.35 })));
   }
   // hot glow at the face + sparks
-  const faceLight = new THREE.PointLight(0xff8a3a, 160, 0, 2);
-  faceLight.position.set(0, 0, TBMZ + 4);
+  const faceLight = new THREE.PointLight(0xff9a50, 260, 0, 2);
+  faceLight.position.set(1.0, 2.0, TBMZ + 10);
   tunnel.add(faceLight);
-  const tunLight = new THREE.PointLight(0xfff0d8, 70, 0, 2);
+  const tunLight = new THREE.PointLight(0xfff0d8, 25, 0, 2);
   tunnel.add(tunLight);
   const SPARKS = 900;
   const sparkMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(4.5, 2.4, 0.9), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
@@ -332,7 +336,7 @@ export default async function (env) {
   const sV = v3();
   const sP = v3();
   const Z = v3(0, 0, 1);
-  const dust = kit.particles({ count: 1500, box: [12, 12, 120], center: [0, 0, TBMZ + 60], size: 0.12, color: '#ffe8c8', opacity: 0.45, seed: 13 });
+  const dust = kit.particles({ count: 400, box: [12, 12, 60], center: [0, 0, TBMZ + 25], size: 0.05, color: '#ffe8c8', opacity: 0.35, seed: 13 });
   tunnel.add(dust);
 
   // ---------------------------------------------------------------- cuts
@@ -342,14 +346,14 @@ export default async function (env) {
   const world = [worldG];
   const C = (I) => [0, 1, 2, 3].map((k) => (I.lineEnd(k) + I.line(k + 1)) / 2);
   const rigB = kit.rig([[300, 18, 260], [420, 22, 200], [540, 26, 150]], [[700, 70, 0], [760, 85, 0], [820, 95, 0]]);
-  const rigE = kit.rig([[-10, 150, -330], [-160, 200, 80], [-260, 250, 500], [-320, 290, 920]], [[160, 230, -640], [220, 150, -500], [360, 70, -280], [430, 40, -180]], { tension: 0.4 });
+  const rigE = kit.rig([[-10, 170, -330], [-100, 210, 80], [-140, 240, 480], [-150, 260, 860]], [[160, 250, -640], [240, 160, -480], [420, 80, -260], [520, 40, -150]], { tension: 0.4 });
   const towerH = (t, lt, I) => {
     if (!t.building) return t.H;
     const [, , c3, c4] = C(I);
     return t.H * lerp(0.52, 1, ease.inOut(seg(lt, c3 - 0.2, c4 + 0.6)));
   };
   let shotIdx = -1;
-  return {
+  const ret = {
     bloom: { strength: 0.7, radius: 0.5, threshold: 0.86 },
     exposure: 1.05,
     grade: { lift: 0x081428, gain: 0xffe8cc, contrast: 1.12, sat: 1.15, vig: 0.55 },
@@ -360,8 +364,12 @@ export default async function (env) {
       water.tick(lt);
       for (const m of trails) m.uniforms.uTime.value = lt;
       const inTunnel = cut === 2;
+      ret.bloom.strength = inTunnel ? 0.35 : 0.7;
+      ret.bloom.threshold = inTunnel ? 0.95 : 0.86;
+      ret.bloom.radius = inTunnel ? 0.25 : 0.5;
       tunnel.visible = inTunnel;
-      water.mesh.visible = cut === 1 || cut === 4;
+      water.mesh.visible = cut === 1;
+      darkWater.visible = cut !== 1;
       for (const o of world) o.visible = !inTunnel;
       scene.fog.color.set(inTunnel ? 0x2a2018 : cut === 1 ? 0x3a3048 : 0x182036);
       scene.fog.density = inTunnel ? 0.006 : cut === 1 ? 0.00035 : cut === 4 ? 0.00018 : 0.00024;
@@ -375,6 +383,7 @@ export default async function (env) {
       hemi.intensity = inTunnel ? 0.03 : 0.7;
       scene.environmentIntensity = inTunnel ? 0.06 : 0.7;
       water.mesh.material.uniforms.sunColor.value.set(cut === 1 ? 0xffa060 : 0x30201a);
+      water.mesh.material.uniforms.distortionScale.value = cut === 1 ? 1.4 : 0.4;
 
       // towers grow (line 3) and stay grown afterwards
       for (const t of towers) {
@@ -405,9 +414,9 @@ export default async function (env) {
         const z = lerp(TBMZ + 70, TBMZ + 16, k);
         camera.position.set(lerp(1.8, 0.6, k), lerp(-1.2, -0.6, k) - 3000, z);
         camera.lookAt(0, -3000 - 0.4, TBMZ);
-        tunLight.position.set(0, 2, z - 6);
+        tunLight.position.set(0, -2, z - 10);
         head.rotation.z = -lt * 1.6;
-        faceLight.intensity = 150 + Math.sin(lt * 23) * 30 + Math.sin(lt * 37) * 20;
+        faceLight.intensity = 250 + Math.sin(lt * 23) * 45 + Math.sin(lt * 37) * 30;
         for (let i = 0; i < SPARKS; i++) {
           const q = sp[i];
           const age = (((lt * q.rate + q.ph) % 1) + 1) % 1;
@@ -440,8 +449,9 @@ export default async function (env) {
       } else if (cut === 3) {
         // D: low angle among the towers as they climb, tilting up to the cranes
         const k = ease.inOut(seg(lt, cuts[2], cuts[3]));
-        camera.position.set(lerp(-30, -10, k), lerp(5, 12, k), lerp(-395, -405, k));
-        camera.lookAt(lerp(170, 160, k), lerp(90, 250, k), lerp(-640, -660, k));
+        const h0 = towerH(towers[0], lt, I);
+        camera.position.set(lerp(-40, -110, k), lerp(6, 150, k), lerp(-360, -320, k));
+        camera.lookAt(lerp(140, 120, k), lerp(h0 * 0.45, h0 + 25, k), lerp(-500, -470, k));
         fov = 52;
       } else {
         // E: pull back and up to the full night skyline
@@ -453,4 +463,5 @@ export default async function (env) {
       kit.shake(camera, lt, cut === 2 ? 0.004 : 0.0018, cut === 2 ? 3 : 1.2);
     }
   };
+  return ret;
 }

@@ -10,24 +10,36 @@ export default async function (env) {
   const { v3, seg, smooth, ease, clamp, lerp, rng, fbm, ridge, mergeGeometries } = kit;
 
   // ---------------------------------------------------------------- sky + light (north = -Z, east = +X)
-  const sk = kit.sky(env, { elevation: 7, azimuth: 70, turbidity: 2.2, rayleigh: 1.6, mie: 0.004, mieG: 0.88, sun: 3.6, sunColor: 0xffc58a, shadow: 110, envIntensity: 0.55 });
+  const sk = kit.sky(env, { elevation: 7, azimuth: 70, turbidity: 1.6, rayleigh: 2.4, mie: 0.003, mieG: 0.88, sun: 3.6, sunColor: 0xffc58a, shadow: 110, envIntensity: 0.9 });
   const sun = sk.light;
   sun.target.position.set(0, 0, -10);
   sun.position.copy(sk.dir).multiplyScalar(500).add(v3(0, 0, -10));
-  scene.add(new THREE.HemisphereLight(0x9fbce8, 0x2c2a30, 0.9));
+  scene.add(new THREE.HemisphereLight(0xa9c4ee, 0x4a4650, 2.2));
   scene.fog = new THREE.FogExp2(0xa9bdd6, 0.000055);
 
   // ---------------------------------------------------------------- terrain
-  const valleyX = (z) => 160 * Math.sin(z / 1700) + 60 * Math.sin(z / 600);
+  const valleyX = (z) => 140 * Math.sin(z / 1900) + 50 * Math.sin(z / 700);
+  const PEAKS = [
+    [-300, -6200, 3500, 1700], // Kedarnath massif, straight up the valley
+    [1900, -5200, 3000, 1300], // Kedar Dome-like shoulder
+    [-2600, -4600, 2600, 1300],
+    [3600, -1800, 2300, 1200],
+    [-3900, -900, 2400, 1300],
+    [-3200, 3400, 2200, 1400],
+    [3400, 4200, 2300, 1400]
+  ];
   const H = (x, z) => {
     const d = Math.abs(x - valleyX(z));
-    const r = ridge(x * 0.00042 + 3.1, z * 0.00042 - 1.7, 6);
-    const side = smooth(d, 260, 2200);
-    const north = smooth(-z, 700, 5200); // Kedarnath massif behind the temple
-    const south = smooth(z, 3500, 9000) * 0.7;
-    const mount = Math.min(1.15, side * 0.85 + north * 1.05 + south);
-    const floor = Math.max(0, -z) * 0.035 + fbm(x * 0.004, z * 0.004, 3) * 5;
-    return floor + mount * (700 + r * 3300) + mount * fbm(x * 0.003, z * 0.003, 4) * 120;
+    const r = ridge(x * 0.00028 + 3.1, z * 0.00028 - 1.7, 5);
+    const r2 = ridge(x * 0.0011, z * 0.0011 + 4, 3);
+    let pk = 0;
+    for (const [px, pz, a, s] of PEAKS) pk = Math.max(pk, a * Math.exp(-((x - px) ** 2 + (z - pz) ** 2) / (s * s)));
+    const wall = smooth(d, 280, 2600) * (900 + r * 1500);
+    const massif = smooth(-z, 900, 4800) * 1300;
+    const m = Math.max(wall, massif * (0.6 + r * 0.6), pk * (0.75 + r * 0.45));
+    const nearT = smooth(Math.hypot(x, z + 20), 160, 520);
+    const floor = Math.max(0, -z - 120) * 0.04 + fbm(x * 0.006, z * 0.006, 3) * 4 * nearT;
+    return floor + m * (0.88 + r2 * 0.24);
   };
   const snowC = new THREE.Color(0xeef3fb);
   const snowBlue = new THREE.Color(0xc9d6ea);
@@ -36,30 +48,29 @@ export default async function (env) {
   const scree = new THREE.Color(0x6f6658);
   const grass = new THREE.Color(0x5d5a3e);
   const land = warpTerrain({
-    size: 34000, seg: 420, warp: 0.22, height: H,
+    size: 32000, seg: 320, warp: 0.2, height: H,
     colorFn(c, y, slope, x, z) {
-      const j = fbm(x * 0.01, z * 0.01, 3);
-      const j2 = fbm(x * 0.05 + 7, z * 0.05, 2);
-      // valley floor: patchy snow over brown grass and scree
+      const j = fbm(x * 0.008, z * 0.008, 3);
+      const j2 = fbm(x * 0.04 + 7, z * 0.04, 2);
+      // valley floor: patchy fresh snow over brown grass and grey scree
       c.copy(grass).lerp(scree, clamp(0.5 + j));
-      c.lerp(snowBlue, clamp(0.55 + j2 * 1.4));
-      // rock on slopes, snow by height (less on steep faces)
-      const rk = clamp((slope - 0.12) * 4 + j * 0.5);
-      c.lerp(rockC, rk);
-      c.lerp(rockD, clamp((slope - 0.5) * 3));
-      const snowLine = 650 + j * 400;
-      const sn = clamp((y - snowLine) / 300) * clamp(1 - (slope - 0.42 - j * 0.15) * 3.2);
+      c.lerp(snowBlue, clamp(0.45 + j2 * 1.6) * clamp(1 - y / 900));
+      // rock on slopes; snow by height, sliding off the steep faces
+      c.lerp(rockC, clamp((slope - 0.1) * 4 + j * 0.6));
+      c.lerp(rockD, clamp((slope - 0.38) * 3.5 + j2 * 0.3));
+      const snowLine = 700 + j * 500;
+      const sn = clamp((y - snowLine) / 420) * clamp(1 - (slope - 0.3 - j * 0.12) * 4.5);
       c.lerp(snowC, sn);
     }
   });
   scene.add(land);
 
   // ---------------------------------------------------------------- materials
-  const greyTex = kit.stoneTex({ base: '#8c8b88', dark: '#3e3d3b', repeat: [3, 2], seed: 41 });
-  const stone = new THREE.MeshStandardMaterial({ color: 0xa8a6a2, roughness: 0.92, map: greyTex });
-  const stoneDark = new THREE.MeshStandardMaterial({ color: 0x7e7c78, roughness: 0.95, map: greyTex });
-  const slabTex = kit.stoneTex({ base: '#7d7c79', dark: '#2f2e2c', repeat: [6, 3], seed: 42 });
-  const slab = new THREE.MeshStandardMaterial({ color: 0x9a9894, roughness: 0.95, map: slabTex });
+  const greyTex = kit.stoneTex({ base: '#aeaca7', dark: '#5a5855', repeat: [3, 2], seed: 41 });
+  const stone = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92, map: greyTex });
+  const stoneDark = new THREE.MeshStandardMaterial({ color: 0xc4c2be, roughness: 0.95, map: greyTex });
+  const slabTex = kit.stoneTex({ base: '#a19f9a', dark: '#4a4846', repeat: [6, 3], seed: 42 });
+  const slab = new THREE.MeshStandardMaterial({ color: 0xe0ddd8, roughness: 0.95, map: slabTex });
   const gold = kit.goldMaterial({ roughness: 0.22 });
   const snowMat = new THREE.MeshStandardMaterial({ color: 0xf2f6fc, roughness: 0.8 });
   const rockMat = new THREE.MeshStandardMaterial({ color: 0x6a6763, roughness: 0.95, map: kit.stoneTex({ base: '#77736d', dark: '#4a4744', blocks: false, seed: 43 }) });
@@ -273,9 +284,9 @@ export default async function (env) {
     const x = valleyX(z) + side * (300 + r2() * 1600);
     mistItems.push({ x, y: Math.max(200, H(x, z) * 0.55) + r2() * 300, z, s: 500 + r2() * 900, o: 0.55 + r2() * 0.4, ph: r2() * 6 });
   }
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < 7; i++) {
     const a = r2() * Math.PI * 2;
-    const d = 160 + r2() * 420;
+    const d = 300 + r2() * 500;
     mistItems.push({ x: Math.cos(a) * d, y: 8 + r2() * 30, z: Math.sin(a) * d - 60, s: 90 + r2() * 120, o: 0.45, ph: r2() * 6, low: true });
   }
   const mists = mist(mistItems, { color: 0xdfe8f5, opacity: 0.55, seed: 11 });
@@ -283,11 +294,11 @@ export default async function (env) {
 
   // ---------------------------------------------------------------- camera paths
   const descent = kit.rig(
-    [[380, 1250, 2300], [260, 700, 1300], [150, 260, 620], [90, 70, 240], [70, 30, 150]],
-    [[-200, 2500, -5200], [-120, 1300, -3000], [-30, 300, -900], [0, 30, -150], [0, 14, -10]],
+    [[600, 1500, 3000], [400, 900, 1750], [220, 300, 760], [110, 50, 280], [65, 14, 118]],
+    [[-300, 3300, -6200], [-220, 1900, -3800], [-80, 500, -1400], [0, 60, -200], [0, 22, -16]],
     { tension: 0.4 }
   );
-  const CTR = v3(0, 12, -10);
+  const CTR = v3(0, 12, -16);
   const anchors = {
     mat: v3(10.6, PT + 5, 2),
     geo: v3(4, PT + 12 + 7, -14),
@@ -310,11 +321,11 @@ export default async function (env) {
         camera.fov = lerp(30, 36, u);
       } else {
         const u = seg(lt, dEnd, I.dur);
-        const az = lerp(0.42, -0.28, ease.inOutSine(u));
-        const rad = lerp(150, 118, u);
-        const hgt = lerp(30, 42, u);
-        camera.position.set(Math.sin(az) * rad, hgt, Math.cos(az) * rad - 10);
-        camera.lookAt(CTR.x, lerp(14, 12, u), CTR.z);
+        const az = lerp(0.45, 0.92, ease.inOutSine(u));
+        const rad = lerp(150, 122, u);
+        const hgt = lerp(14, 22, u);
+        camera.position.set(Math.sin(az) * rad, hgt, Math.cos(az) * rad - 16);
+        camera.lookAt(CTR.x, lerp(22, 20, u), CTR.z);
         camera.fov = 36;
       }
       camera.updateProjectionMatrix();
