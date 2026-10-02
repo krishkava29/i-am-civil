@@ -24,7 +24,7 @@ export default async function (env) {
 
   // ---------------------------------------------------------------- land, river, city
   const RIVER = [420, 1300];
-  const water = kit.ocean(env, { color: 0x081a28, sunColor: 0xffa060, dir: v3(sunD.x, 0.2, sunD.z), distortion: 1.4, y: -2, size: 30000 });
+  const water = kit.ocean(env, { color: 0x050f18, sunColor: 0xffa060, dir: v3(sunD.x, 0.2, sunD.z), distortion: 1.4, y: -2, size: 30000 });
   water.mesh.material.uniforms.size.value = 5;
   const landM = new THREE.MeshStandardMaterial({ color: 0x15171c, roughness: 0.95 });
   for (const [x0, x1] of [[-6000, RIVER[0]], [RIVER[1], 7000]]) {
@@ -36,7 +36,7 @@ export default async function (env) {
   const TOWERS = [[120, -470], [230, -560], [40, -620], [180, -720], [320, -430], [-60, -480], [290, -700], [80, -830]];
   const nearTower = (x, z) => TOWERS.some(([tx, tz]) => Math.hypot(x - tx, z - tz) < 70);
   const avoid = (x, z) => (x > RIVER[0] - 60 && x < RIVER[1] + 60) || Math.abs(z) < 45 || Math.abs(x) < 40 || Math.hypot(x, z) < 430 || nearTower(x, z);
-  const cityMat = kit.buildingMaterial({ color: 0x1b2029, lit: 0xffcf94, litRatio: 0.38, emissive: 2.4, seed: 4, floorH: 3.5, bayW: 3 });
+  const cityMat = kit.buildingMaterial({ color: 0x1b2029, lit: 0xffcf94, litRatio: 0.34, emissive: 1.1, seed: 4, floorH: 3.5, bayW: 3 });
   const cityW = kit.city({ count: 1500, area: [6000, 6000], center: [-1800, -600], minH: 10, maxH: 95, footprint: [16, 34], mat: cityMat, seed: 5, avoid });
   const cityE = kit.city({ count: 700, area: [3600, 6000], center: [3200, -600], minH: 10, maxH: 120, footprint: [16, 36], mat: cityMat, seed: 6, avoid });
   scene.add(cityW, cityE);
@@ -48,14 +48,14 @@ export default async function (env) {
       for (let s = -4800; s < 4000; s += 18) {
         for (const [x, z] of [[gx + (r() - 0.5) * 4, s], [s, gx - 600]]) {
           if (x > RIVER[0] - 20 && x < RIVER[1] + 20) continue;
-          if (Math.hypot(x, z) < 380 || r() < 0.25) continue;
+          if (Math.hypot(x, z) < 160 || r() < 0.25) continue;
           pts.push(x, 6, z);
         }
       }
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-    scene.add(new THREE.Points(g, new THREE.PointsMaterial({ size: 9, map: kit.glowSprite('#ffb45a', 0.25), transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending })));
+    scene.add(new THREE.Points(g, new THREE.PointsMaterial({ size: 5, map: kit.glowSprite('#ffb45a', 0.25), transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending })));
   }
 
   // ---------------------------------------------------------------- roads
@@ -82,14 +82,14 @@ export default async function (env) {
     scene.add(new THREE.Mesh(ribbon(curve, -half, -0.4, steps, 0.04), laneTex(lanes)));
     scene.add(new THREE.Mesh(ribbon(curve, 0.4, half, steps, 0.04), laneTex(lanes)));
     for (const [x0, x1, color, dir, seed] of [[-half + 0.4, -0.8, 0xff2a12, 1, 3 + points.length], [0.8, half - 0.4, 0xfff0d8, -1, 9 + points.length]]) {
-      const m = trailMaterial({ color, lanes, dir, speed: 34, spacing: 26, len: 18, density, intensity: color === 0xff2a12 ? 6 : 7, seed, width: 0.2, base: 0.1 });
+      const m = trailMaterial({ color, lanes, dir, speed: 38, spacing: 30, len: 26, density, intensity: color === 0xff2a12 ? 8 : 9, seed, width: 0.22, base: 0.15 });
       const mesh = new THREE.Mesh(ribbon(curve, x0, x1, steps, 0.4), m);
       mesh.frustumCulled = false;
       scene.add(mesh);
       trails.push(m);
     }
     if (lampsEvery) {
-      const lr = lampRow(curve, { spacing: lampsEvery, offsets: [-h + 0.2, h - 0.2], height: 10, color: 0xffd9a8, glow: 6, halo: 7, haloOpacity: 0.5, arm: 2 });
+      const lr = lampRow(curve, { spacing: lampsEvery, offsets: [-h + 0.2, h - 0.2], height: 10, color: 0xffd9a8, glow: 3, halo: 3, haloOpacity: 0.18, arm: 2 });
       scene.add(lr);
       lampGroups.push(lr);
     }
@@ -174,8 +174,8 @@ export default async function (env) {
 
   // ---------------------------------------------------------------- skyscrapers + cranes
   const towers = [];
-  const towerMat = kit.buildingMaterial({ color: 0x1e2633, lit: 0xd8ecff, litRatio: 0.55, emissive: 2.6, seed: 9, floorH: 4, bayW: 2.4, glass: 0x0a1a2c, metalness: 0.6, roughness: 0.25 });
-  const towerMat2 = kit.buildingMaterial({ color: 0x252a33, lit: 0xffd6a0, litRatio: 0.5, emissive: 2.4, seed: 10, floorH: 4, bayW: 2.6, glass: 0x10161e, metalness: 0.5, roughness: 0.3 });
+  const towerMat = kit.buildingMaterial({ color: 0x1e2633, lit: 0xd8ecff, litRatio: 0.5, emissive: 1.4, seed: 9, floorH: 4, bayW: 2.4, glass: 0x0a1a2c, metalness: 0.6, roughness: 0.25 });
+  const towerMat2 = kit.buildingMaterial({ color: 0x252a33, lit: 0xffd6a0, litRatio: 0.45, emissive: 1.3, seed: 10, floorH: 4, bayW: 2.6, glass: 0x10161e, metalness: 0.5, roughness: 0.3 });
   const skelM = new THREE.MeshStandardMaterial({ color: 0x8e8a84, roughness: 0.8 });
   const workLight = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffc070).multiplyScalar(5) });
   const r = rng(31);
@@ -311,21 +311,27 @@ export default async function (env) {
     head.add(new THREE.Mesh(mergeGeometries(discs), new THREE.MeshStandardMaterial({ color: 0xcfc6b8, metalness: 0.9, roughness: 0.25 })));
   }
   // hot glow at the face + sparks
-  const faceLight = new THREE.PointLight(0xff8a3a, 3000, 0, 2);
+  const faceLight = new THREE.PointLight(0xff8a3a, 160, 0, 2);
   faceLight.position.set(0, 0, TBMZ + 4);
   tunnel.add(faceLight);
-  const tunLight = new THREE.PointLight(0xfff0d8, 900, 0, 2);
+  const tunLight = new THREE.PointLight(0xfff0d8, 70, 0, 2);
   tunnel.add(tunLight);
-  const SPARKS = 1600;
-  const sparks = kit.particles({ count: SPARKS, box: [1, 1, 1], center: [0, 0, 0], size: 0.22, color: '#ffb35a', opacity: 1, seed: 12 });
-  sparks.material.color = new THREE.Color(3, 2, 1.2);
+  const SPARKS = 900;
+  const sparkMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(4.5, 2.4, 0.9), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
+  const sparks = new THREE.InstancedMesh(new THREE.BoxGeometry(0.05, 0.05, 1).translate(0, 0, -0.5), sparkMat, SPARKS);
+  sparks.frustumCulled = false;
   tunnel.add(sparks);
   const sp = Array.from({ length: SPARKS }, (_, i) => {
     const rr = rng(1000 + i);
-    const a = rr() * Math.PI * 2;
-    const rad = 1.5 + rr() * (R - 2.2);
-    return { a, rad, ph: rr(), life: 0.5 + rr() * 0.8, vx: (rr() - 0.5) * 9, vy: 2 + rr() * 9, vz: 4 + rr() * 14, rate: 0.9 + rr() * 0.6 };
+    const jet = Math.floor(rr() * 5); // five hot contact zones around the rim
+    const rim = rr() < 0.8;
+    return { jet, a0: rr() * Math.PI * 2, rad: rim ? R - 0.9 - rr() * 0.6 : 1.5 + rr() * (R - 3), ph: rr(), life: 0.35 + rr() * 0.6, sp: 5 + rr() * 11, spread: rr(), up: rr(), vz: 3 + rr() * 10, rate: 1.1 + rr() * 0.8, rim };
   });
+  const sM = new THREE.Matrix4();
+  const sQ = new THREE.Quaternion();
+  const sV = v3();
+  const sP = v3();
+  const Z = v3(0, 0, 1);
   const dust = kit.particles({ count: 1500, box: [12, 12, 120], center: [0, 0, TBMZ + 60], size: 0.12, color: '#ffe8c8', opacity: 0.45, seed: 13 });
   tunnel.add(dust);
 
@@ -336,7 +342,7 @@ export default async function (env) {
   const world = [worldG];
   const C = (I) => [0, 1, 2, 3].map((k) => (I.lineEnd(k) + I.line(k + 1)) / 2);
   const rigB = kit.rig([[300, 18, 260], [420, 22, 200], [540, 26, 150]], [[700, 70, 0], [760, 85, 0], [820, 95, 0]]);
-  const rigE = kit.rig([[300, 210, -260], [-120, 330, 260], [-900, 560, 1100], [-1500, 760, 1700]], [[190, 200, -560], [190, 140, -480], [300, 30, -250], [380, 0, -200]], { tension: 0.3 });
+  const rigE = kit.rig([[-10, 150, -330], [-160, 200, 80], [-260, 250, 500], [-320, 290, 920]], [[160, 230, -640], [220, 150, -500], [360, 70, -280], [430, 40, -180]], { tension: 0.4 });
   const towerH = (t, lt, I) => {
     if (!t.building) return t.H;
     const [, , c3, c4] = C(I);
@@ -344,7 +350,7 @@ export default async function (env) {
   };
   let shotIdx = -1;
   return {
-    bloom: { strength: 0.9, radius: 0.55, threshold: 0.78 },
+    bloom: { strength: 0.7, radius: 0.5, threshold: 0.86 },
     exposure: 1.05,
     grade: { lift: 0x081428, gain: 0xffe8cc, contrast: 1.12, sat: 1.15, vig: 0.55 },
     update(lt, I) {
@@ -361,13 +367,14 @@ export default async function (env) {
       scene.fog.density = inTunnel ? 0.006 : cut === 1 ? 0.00035 : cut === 4 ? 0.00018 : 0.00024;
       // sky mood per cut: dusk on the bridge, blue hour for towers, night elsewhere
       const u = dome.material.uniforms;
-      u.uHor.value.set(cut === 1 ? 0x5a4a66 : cut === 3 ? 0x2c3c62 : 0x24304e);
+      u.uHor.value.set(cut === 1 ? 0x5a4a66 : cut === 3 ? 0x2e4a7a : 0x24304e);
       u.uZen.value.set(cut === 1 ? 0x0f1a3a : cut === 3 ? 0x081430 : 0x050b1c);
-      u.uGlowAmt.value = cut === 1 ? 1.3 : cut === 3 ? 0.6 : 0.45;
+      u.uGlowAmt.value = cut === 1 ? 1.3 : cut === 3 ? 0.25 : 0.45;
       u.uSun.value.copy(cut === 1 ? v3(0.25, 0.015, -1).normalize() : sunD);
       key.intensity = cut === 1 ? 1.2 : 0.5;
-      hemi.intensity = inTunnel ? 0.15 : 0.7;
-      scene.environmentIntensity = inTunnel ? 0.25 : 0.7;
+      hemi.intensity = inTunnel ? 0.03 : 0.7;
+      scene.environmentIntensity = inTunnel ? 0.06 : 0.7;
+      water.mesh.material.uniforms.sunColor.value.set(cut === 1 ? 0xffa060 : 0x30201a);
 
       // towers grow (line 3) and stay grown afterwards
       for (const t of towers) {
@@ -400,17 +407,30 @@ export default async function (env) {
         camera.lookAt(0, -3000 - 0.4, TBMZ);
         tunLight.position.set(0, 2, z - 6);
         head.rotation.z = -lt * 1.6;
-        faceLight.intensity = 2600 + Math.sin(lt * 23) * 500 + Math.sin(lt * 37) * 300;
-        sparks.userData.animate(lt, (i, t, x, y, zz, o) => {
-          const s = sp[i];
-          const age = (((t * s.rate + s.ph) % 1) + 1) % 1;
-          const tt = age * s.life;
-          const a = s.a - t * 1.6;
-          o[0] = Math.cos(a) * s.rad + s.vx * tt;
-          o[1] = Math.sin(a) * s.rad + s.vy * tt - 9.8 * tt * tt;
-          o[2] = TBMZ + 1.6 + s.vz * tt;
-          if (o[1] < -R + 2) o[1] = -R + 2;
-        });
+        faceLight.intensity = 150 + Math.sin(lt * 23) * 30 + Math.sin(lt * 37) * 20;
+        for (let i = 0; i < SPARKS; i++) {
+          const q = sp[i];
+          const age = (((lt * q.rate + q.ph) % 1) + 1) % 1;
+          const tt = age * q.life;
+          const emitT = lt - tt;
+          const a = q.rim ? (q.jet / 5) * Math.PI * 2 - emitT * 1.6 + (q.spread - 0.5) * 0.25 : q.a0 - emitT * 1.6;
+          const ox = Math.cos(a) * q.rad;
+          const oy = Math.sin(a) * q.rad;
+          // velocity: tangential (with rotation) + outward + toward camera, then gravity
+          const tx = Math.sin(a) * 1;
+          const ty = -Math.cos(a) * 1;
+          const vx = tx * q.sp * 0.6 + Math.cos(a) * q.sp * 0.3 + (q.spread - 0.5) * 4;
+          const vy0 = ty * q.sp * 0.6 + Math.sin(a) * q.sp * 0.3 + q.up * 3;
+          const vz = q.vz;
+          sP.set(ox + vx * tt, oy + vy0 * tt - 4.9 * tt * tt, TBMZ + 1.4 + vz * tt);
+          if (sP.y < -R + 2.2) sP.y = -R + 2.2;
+          sV.set(vx, vy0 - 9.8 * tt, vz);
+          const len = Math.min(2.2, sV.length() * 0.045) * (1 - age * 0.7);
+          sQ.setFromUnitVectors(Z, sV.normalize());
+          sM.compose(sP, sQ, v3(1, 1, Math.max(0.01, len)));
+          sparks.setMatrixAt(i, sM);
+        }
+        sparks.instanceMatrix.needsUpdate = true;
         dust.userData.animate(lt, (i, t, x, y, zz, o) => {
           o[0] = x + Math.sin(t * 0.5 + i) * 0.3;
           o[1] = y + Math.sin(t * 0.4 + i * 0.7) * 0.3;
@@ -420,8 +440,8 @@ export default async function (env) {
       } else if (cut === 3) {
         // D: low angle among the towers as they climb, tilting up to the cranes
         const k = ease.inOut(seg(lt, cuts[2], cuts[3]));
-        camera.position.set(lerp(70, 40, k), lerp(6, 14, k), lerp(-330, -360, k));
-        camera.lookAt(lerp(150, 140, k), lerp(110, 260, k), lerp(-560, -580, k));
+        camera.position.set(lerp(-30, -10, k), lerp(5, 12, k), lerp(-395, -405, k));
+        camera.lookAt(lerp(170, 160, k), lerp(90, 250, k), lerp(-640, -660, k));
         fov = 52;
       } else {
         // E: pull back and up to the full night skyline

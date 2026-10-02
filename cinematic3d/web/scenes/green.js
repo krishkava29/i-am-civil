@@ -23,7 +23,7 @@ export default async function (env) {
   SKY.sky.visible = false;
   const dome = gradientSky({ top: 0x3d7fc4, mid: 0xcfe3ee, bottom: 0x9fb7a0, exp: 0.55, sunDir, halo: 0xfff1d8, haloK: 1.0, diskK: 4 });
   scene.add(dome);
-  const fog = new THREE.FogExp2(0xc9dceb, 0.0011);
+  const fog = new THREE.FogExp2(0xbcd6ee, 0.0008);
   scene.fog = fog;
   const aimShadow = (x, z, size) => {
     sun.target.position.set(x, 0, z);
@@ -293,6 +293,10 @@ export default async function (env) {
     if (b.x === 0 && b.z === 0) continue;
     if (Math.abs(b.x - RH.x) < 1 && Math.abs(b.z - RH.z) < 1) continue;
     if (Math.abs(b.x - MP.x) < 1 && Math.abs(b.z - MP.z) < 1) continue;
+    if (b.d < 50) {
+      parks.push({ ...b, sparse: true });
+      continue;
+    }
     const roll = r();
     const nearC = b.d < 140;
     if (nearC && roll < 0.42) {
@@ -384,7 +388,7 @@ export default async function (env) {
       }
     }
   }
-  for (const p of parks) for (let k = 0; k < 22; k++) {
+  for (const p of parks) for (let k = 0; k < (p.sparse ? 5 : 22); k++) {
     const x = p.x + (r() - 0.5) * 38;
     const z = p.z + (r() - 0.5) * 38;
     treePos.push([x, gy(x, z), z]);
@@ -400,6 +404,11 @@ export default async function (env) {
     const x = Math.cos(a) * d;
     const z = Math.sin(a) * d;
     treePos.push([x, gy(x, z), z]);
+  }
+  const clearOf = (p, c, rad) => Math.abs(p[0] - c.x) > rad || Math.abs(p[2] - c.z) > rad;
+  for (let i = treePos.length - 1; i >= 0; i--) {
+    const p = treePos[i];
+    if (!clearOf(p, RH, 34) || !clearOf(p, MP, 30) || Math.hypot(p[0], p[2]) < 22) treePos.splice(i, 1);
   }
   const trees = kit.forest(treePos, { scale: [1.4, 2.4], seed: 9, leaf: 0x4f8a33, bark: 0x5a4330 });
   scene.add(trees);
@@ -440,6 +449,12 @@ export default async function (env) {
     });
     scene.add(im);
   }
+  // hero solar roof for the "renewable energy" beat: the biggest roof on the sun side of the city
+  let SR = solarRoofs[0];
+  for (const s2 of solarRoofs) {
+    const score = (s2.x - s2.z * 0.5) / 100 + s2.w * s2.d / 300;
+    if (Math.hypot(s2.x, s2.z) < 250 && score > (SR.x - SR.z * 0.5) / 100 + SR.w * SR.d / 300) SR = s2;
+  }
   const sunAz = Math.atan2(sunDir.x, sunDir.z);
   const sunEl = Math.asin(sunDir.y);
   const setPanels = (lt) => {
@@ -448,7 +463,7 @@ export default async function (env) {
     const e = new THREE.Euler(0, 0, 0, 'YXZ');
     const sc = v3(1, 1, 1);
     panels.forEach((p, i) => {
-      const d = Math.hypot(p.x - 180, p.z + 20) * 0.004;
+      const d = Math.hypot(p.x - SR.x, p.z - SR.z) * 0.004;
       const k = ease.inOut(seg(lt, 9.25 + d * 0.6, 10.5 + d * 0.6));
       const tilt = lerp(0.05, Math.PI / 2 - sunEl - 0.1, k);
       e.set(-tilt, sunAz + Math.PI, 0);
@@ -716,8 +731,8 @@ export default async function (env) {
   let cut = 0;
   const T = { gb: 7.6, re: 9.3, rw: 11.05, sm: 12.95, pl: 15.05 };
   return {
-    bloom: { strength: 0.55, radius: 0.5, threshold: 0.86 },
-    exposure: 1.0,
+    bloom: { strength: 0.35, radius: 0.4, threshold: 1.0 },
+    exposure: 0.72,
     grade: { contrast: 1.07, sat: 1.12, lift: 0x06121a, gain: 0xfff3e2, vig: 0.42, ca: 0.0012 },
     grain: 0.06,
     update(lt, I) {
@@ -802,7 +817,7 @@ export default async function (env) {
 
       // ---------------- cameras
       let pull = 0;
-      fog.density = 0.0011;
+      fog.density = 0.0008;
       if (lt < T.gb) {
         cut = 0;
         const u = ease.inOutSine(seg(lt, 0, T.gb + 0.4));
@@ -821,10 +836,10 @@ export default async function (env) {
       } else if (lt < T.rw) {
         cut = 2;
         const u = seg(lt, T.re, T.rw);
-        camera.position.set(lerp(255, 238, u), lerp(52, 60, u), lerp(10, -10, u));
-        camera.lookAt(lerp(150, 140, u), 18, lerp(-60, -70, u));
-        camera.fov = 38;
-        aimShadow(170, -40, 110);
+        camera.position.set(SR.x - 13 + u * 3, SR.y + 6.5 + u * 1.5, SR.z + 13 - u * 2);
+        camera.lookAt(SR.x + 30, SR.y + 4, SR.z - 18);
+        camera.fov = 40;
+        aimShadow(SR.x + 20, SR.z - 10, 60);
       } else if (lt < T.sm) {
         cut = 3;
         const u = seg(lt, T.rw, T.sm);
@@ -855,7 +870,7 @@ export default async function (env) {
         camera.lookAt(look);
         camera.fov = lerp(42, 32, pull);
         camera.near = lerp(0.5, 20, smooth(pull, 0.2, 0.5));
-        fog.density = 0.0011 * (1 - smooth(pull, 0.0, 0.35));
+        fog.density = 0.0008 * (1 - smooth(pull, 0.0, 0.1));
         aimShadow(0, 0, 160);
         void u;
       }

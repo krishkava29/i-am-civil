@@ -76,7 +76,27 @@ const FPS = TL.fps;
 const TOTAL = Math.ceil(TL.duration * FPS);
 
 try {
-  if (args.preview || args.scene) {
+  if (args.clip) {
+    // a standalone preview clip with sound: --clip=startSec,endSec [--out=name.mp4]
+    const [a, b] = String(args.clip).split(',').map(Number);
+    const out = path.join(HERE, 'preview', args.out || `clip_${a}-${b}.mp4`);
+    fs.mkdirSync(path.dirname(out), { recursive: true });
+    const tmp = path.join(OUT, 'clip_video.mp4');
+    const { browser, page } = await openPage(port);
+    const enc = encoder(tmp, FPS);
+    const f0 = Math.round(a * FPS);
+    const f1 = Math.min(TOTAL, Math.round(b * FPS));
+    const t0 = Date.now();
+    for (let f = f0; f < f1; f++) {
+      await enc.write(await grab(page, f));
+      if ((f - f0) % 48 === 47) console.log(`  ${f - f0 + 1}/${f1 - f0} frames, ${((Date.now() - t0) / (f - f0 + 1) / 1000).toFixed(2)}s/frame`);
+    }
+    await enc.end();
+    await browser.close();
+    await ffmpeg(['-i', tmp, '-ss', String(f0 / FPS), '-t', String((f1 - f0) / FPS), '-i', path.join(OUT, 'mix.wav'), '-map', '0:v', '-map', '1:a',
+      '-c:v', 'libx264', '-crf', '22', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-af', 'loudnorm=I=-14:TP=-1.0', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out]);
+    console.log('wrote', out);
+  } else if (args.preview || args.scene) {
     const dir = path.join(OUT, 'preview');
     fs.mkdirSync(dir, { recursive: true });
     let times;
