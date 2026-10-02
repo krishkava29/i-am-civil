@@ -1,0 +1,182 @@
+{
+  "title": "Civil Engineering — From Krishna's Dwarka to AI",
+  "voice": "am_michael",
+  "speed": 1.0,
+  "fps": 24,
+  "pronounce": {
+    "Vishwakarma": "vˌɪʃwəkˈʌɹmɑː",
+    "Krishna's": "kɹˈɪʃnɑːz",
+    "Krishna": "kɹˈɪʃnɑː",
+    "Dwarka": "dwˈɑːɹkɑː",
+    "Harappa": "həɹˈʌpɑː",
+    "Mohenjo-daro": "moʊhˈɛndʒoʊ dˈɑːɹoʊ",
+    "Konark": "kˈoʊnɑːɹk",
+    "Jagannath": "dʒˈʌɡənnˌɑːt",
+    "Somnath's": "sˈoʊmnˌɑːts",
+    "Bāṇ Stambh": "bˈɑːn stˈʌmb",
+    "Kedarnath": "kˈeɪdɑːɹnˌɑːt",
+    "Maharashtra": "mˌʌhɑːɹˈɑːʃtɹə",
+    "Atal": "ˈʌtəl",
+    "Setu": "sˈeɪtuː",
+    "Kolkata's": "koʊlkˈɑːtɑːz",
+    "Hooghly": "hˈuːɡli",
+    "Chenab": "tʃɪnˈɑːb",
+    "BIM": "bˈɪm",
+    "IoT": "ˌaɪ ˌoʊ tˈiː",
+    "MSBTE": "ˌɛm ˌɛs bˌiː tˌiː ˈiː"
+  },
+  "shots": [
+    { "scene": "cosmos", "pre": 2.4, "post": 0.4, "transition": "fade",
+      "lines": [
+        { "text": "Every civilization begins with a dream…", "gap": 0.6, "speed": 0.94 },
+        { "text": "a dream to create, connect and build.", "gap": 0.7, "speed": 0.96 },
+        { "text": "And in India, that journey reaches back to the legendary craftsmanship of Lord Vishwakarma…", "gap": 0.4 }
+      ] },
+    { "scene": "dwarka", "pre": 0.5, "post": 1.6, "transition": "flash",
+      "lines": [
+        { "text": "and to Lord Krishna's Dwarka — a timeless symbol of planning, construction and imagination.", "gap": 0 }
+      ] },
+    { "scene": "harappa", "pre": 0.8, "post": 0.8, "transition": "dip",
+      "lines": [
+        { "text": "Long before modern machines,", "gap": 0.2 },
+        { "text": "Harappa and Mohenjo-daro demonstrated remarkable urban planning, drainage, water management and standardized construction.", "gap": 0.6 },
+        { "text": "They observed nature… understood geometry… and built with purpose.", "gap": 0, "speed": 0.96 }
+      ] },
+    { "scene": "konark", "pre": 0.6, "post": 0.5, "transition": "flash",
+      "lines": [
+        { "text": "Then came monuments where architecture and engineering became one.", "gap": 0.5 },
+        { "text": "The Konark Sun Temple, with its iconic wheels and astronomical symbolism.", "gap": 0 }
+      ] },
+    { "scene": "jagannath", "pre": 0.4, "post": 0.5, "transition": "whip",
+      "lines": [
+        { "text": "Jagannath Temple, surrounded by fascinating traditional observations about its flag and shadow.", "gap": 0 }
+      ] },
+    { "scene": "somnath", "pre": 0.4, "post": 0.6, "transition": "whip",
+      "lines": [
+        { "text": "Somnath's Bāṇ Stambh, pointing across the vast southern ocean.", "gap": 0 }
+      ] },
+    { "scene": "kedarnath", "pre": 0.4, "post": 0.6, "transition": "whip",
+      "lines": [
+        { "text": "And Kedarnath, standing strong in the challenging Himalayan landscape.", "gap": 0.6 },
+        { "text": "Every structure carried a lesson in materials, geometry, environment and human ingenuity.", "gap": 0 }
+      ] },
+    { "scene": "fort", "pre": 0.8, "post": 0.8, "transition": "dip",
+      "lines": [
+        { "text": "The forts of Maharashtra took engineering to another level —", "gap": 0.25 },
+        { "text": "using mountains, massive stone walls, strategic planning and water systems for strength and survival.", "gap": 0.6 },
+        { "text": "Engineering that worked with the terrain… not against it.", "gap": 0, "speed": 0.94 }
+      ] },
+    { "scene": "evolution", "pre": 0.6, "post": 0.3, "transition": "flash",
+      "lines": [
+        { "text": "Centuries passed.", "gap": 0.6, "speed": 0.93 },
+        { "text": "Stone became brick.", "gap": 0.45 },
+        { "text": "Timber gave way to steel.", "gap": 0.45 },
+        { "text": "And concrete transformed the way we build.", "gap": 0 }
+      ] },
+    { "scene": "mega", "pre": 0.3, "post": 0.8, "transition": "flash",
+      "lines": [
+        { "text": "Roads became highways.", "gap": 0.35 },
+        { "text": "Bridges crossed wider rivers and seas.", "gap": 0.35 },
+        { "text": "Tunnels went deeper into mountains.", "gap": 0.35 },
+        { "text": "Buildings reached higher into the sky.", "gap": 0.5 },
+        { "text": "Civil Engineering kept pushing the limits of possibility.", "gap": 0 }
+      ] },
+    { "scene": "atalsetu", "pre": 0.6, "post": 0.4, "transition": "dip",
+      "lines": [
+        { "text": "Today, India is building over water, under rivers and through mountains.", "gap": 0.6 },
+        { "text": "Atal Setu stretches across Mumbai's waters.", "gap": 0 }
+      ] },
+    { "scene": "metro", "pre": 0.3, "post": 0.4, "transition": "whip",
+      "lines": [
+        { "text": "Kolkata's underwater Metro passes beneath the Hooghly River.", "gap": 0 }
+      ] },
+    { "scene": "chenab", "pre": 0.3, "post": 0.5, "transition": "whip",
+      "lines": [
+        { "text": "The Chenab Railway Bridge rises dramatically above the Chenab River.", "gap": 0 }
+      ] },
+    { "scene": "ataltunnel", "pre": 0.3, "post": 0.5, "transition": "whip",
+      "lines": [
+        { "text": "Atal Tunnel cuts through the Himalayas.", "gap": 0 }
+      ] },
+    { "scene": "unity", "pre": 0.4, "post": 1.0, "transition": "flash",
+      "lines": [
+        { "text": "And the Statue of Unity rises 182 metres into the sky.", "say": "And the Statue of Unity rises one hundred and eighty two metres into the sky.", "gap": 0.6 },
+        { "text": "This is the scale of modern Civil Engineering.", "gap": 0 }
+      ] },
+    { "scene": "green", "pre": 0.8, "post": 0.8, "transition": "dip",
+      "lines": [
+        { "text": "But progress is not only about building bigger.", "gap": 0.4 },
+        { "text": "It is about building smarter and more responsibly.", "gap": 0.5 },
+        { "text": "Green buildings.", "gap": 0.25 },
+        { "text": "Renewable energy.", "gap": 0.25 },
+        { "text": "Rainwater harvesting.", "gap": 0.25 },
+        { "text": "Sustainable materials.", "gap": 0.5 },
+        { "text": "Because the future must be built for people — and for the planet.", "gap": 0, "speed": 0.96 }
+      ] },
+    { "scene": "digital", "pre": 0.8, "post": 0.8, "transition": "glitch",
+      "lines": [
+        { "text": "And now, Civil Engineering is entering a new era.", "gap": 0.5 },
+        { "text": "BIM. Digital Twins. Drones. IoT. Artificial Intelligence.", "say": "BIM. Digital Twins. Drones. IoT. Artificial Intelligence.", "gap": 0.5 },
+        { "text": "We can create virtual replicas of structures, monitor their performance and use data to predict problems before they become failures.", "gap": 0.5 },
+        { "text": "AI is becoming a powerful partner for the Civil Engineer.", "gap": 0 }
+      ] },
+    { "scene": "dreams", "pre": 1.4, "post": 0.6, "transition": "dip",
+      "lines": [
+        { "text": "But Civil Engineering is not just about concrete, steel and structures…", "gap": 0.7, "speed": 0.94 },
+        { "text": "It is about dreams.", "gap": 0.9, "speed": 0.88 },
+        { "text": "Someone dreams of a home…", "gap": 0.35, "speed": 0.94 },
+        { "text": "we build it.", "gap": 0.6, "speed": 0.94 },
+        { "text": "Someone dreams of a school…", "gap": 0.35, "speed": 0.94 },
+        { "text": "we build it.", "gap": 0.6, "speed": 0.94 },
+        { "text": "A city needs a road…", "gap": 0.35, "speed": 0.94 },
+        { "text": "we connect it.", "gap": 0.6, "speed": 0.94 },
+        { "text": "People need to travel…", "gap": 0.35, "speed": 0.94 },
+        { "text": "we build bridges, airports and metros.", "gap": 0.6, "speed": 0.96 },
+        { "text": "Trade needs to move…", "gap": 0.35, "speed": 0.94 },
+        { "text": "we build harbours and ports.", "gap": 0.6, "speed": 0.96 },
+        { "text": "And when nature challenges us…", "gap": 0.35, "speed": 0.94 },
+        { "text": "we build with strength, wisdom and responsibility.", "gap": 0, "speed": 0.94 }
+      ] },
+    { "scene": "mother", "pre": 0.9, "post": 1.0, "transition": "dip",
+      "lines": [
+        { "text": "Civil Engineering is the branch that takes care of the world we build —", "gap": 0.3, "speed": 0.94 },
+        { "text": "like a mother takes care of her family.", "gap": 0.9, "speed": 0.90 },
+        { "text": "We don't simply construct structures.", "gap": 0.6, "speed": 0.94 },
+        { "text": "We construct possibilities.", "gap": 0.4, "speed": 0.94 },
+        { "text": "We connect lives.", "gap": 0.4, "speed": 0.94 },
+        { "text": "We shape communities.", "gap": 0.4, "speed": 0.94 },
+        { "text": "We build the future.", "gap": 0, "speed": 0.90 }
+      ] },
+    { "scene": "rooftop", "pre": 1.2, "post": 1.4, "transition": "dip",
+      "lines": [
+        { "text": "Because behind every structure…", "gap": 0.3, "speed": 0.90 },
+        { "text": "there is a human dream.", "gap": 1.0, "speed": 0.90 },
+        { "text": "And behind every dream…", "gap": 0.3, "speed": 0.90 },
+        { "text": "there is a Civil Engineer.", "gap": 0, "speed": 0.88 }
+      ] },
+    { "scene": "title", "pre": 1.0, "post": 2.6, "transition": "flash",
+      "lines": [
+        { "text": "CIVIL ENGINEERING", "say": "Civil Engineering.", "gap": 1.0, "speed": 0.82, "nosub": true },
+        { "text": "WE DON'T JUST BUILD.", "say": "We don't just build.", "gap": 0.9, "speed": 0.84, "nosub": true },
+        { "text": "WE BUILD LIFE.", "say": "We build life.", "gap": 0, "speed": 0.78, "nosub": true }
+      ] },
+    { "scene": "quiz", "pre": 1.0, "post": 2.4, "transition": "glitch",
+      "lines": [
+        { "text": "NOW… YOUR TURN!", "say": "Now... your turn!", "gap": 0.8, "nosub": true },
+        { "text": "Which technology creates a virtual replica of a real-world structure and can help monitor its performance?", "gap": 0.7 },
+        { "text": "A. Total Station", "say": "A. Total Station.", "gap": 0.35, "nosub": true },
+        { "text": "B. Digital Twin", "say": "B. Digital Twin.", "gap": 0.35, "nosub": true },
+        { "text": "C. Theodolite", "say": "C. Theodolite.", "gap": 0.35, "nosub": true },
+        { "text": "D. Auto Level", "say": "D. Auto Level.", "gap": 1.4, "nosub": true },
+        { "text": "Give your answer in the afternoon session.", "gap": 0.6 },
+        { "text": "Correct Answer = SURPRISE GIFT!", "say": "Correct answer... surprise gift!", "gap": 0, "nosub": true }
+      ] },
+    { "scene": "endcard", "pre": 0.8, "post": 3.2, "transition": "flash",
+      "lines": [
+        { "text": "MSBTE Civil Engineering Quiz", "say": "MSBTE Civil Engineering Quiz.", "gap": 0.5, "nosub": true },
+        { "text": "From Krishna's Dwarka to AI", "say": "From Krishna's Dwarka, to AI.", "gap": 0.5, "nosub": true },
+        { "text": "THINK • DESIGN • BUILD • INNOVATE", "say": "Think. Design. Build. Innovate.", "gap": 0.8, "nosub": true },
+        { "text": "The journey continues with YOU.", "say": "The journey continues... with you.", "gap": 0, "speed": 0.82, "nosub": true }
+      ] }
+  ]
+}

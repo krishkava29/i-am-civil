@@ -1,0 +1,21 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Civil Engineering 3D</title>
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">
+{ "imports": {
+  "three": "/cinematic3d/node_modules/three/build/three.module.js",
+  "three/addons/": "/cinematic3d/node_modules/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<script type="module">
+  window.addEventListener('error', (e) => { window.FILM_ERROR = String(e.message || e); });
+  window.addEventListener('unhandledrejection', (e) => { window.FILM_ERROR = String(e.reason?.stack || e.reason); });
+  import('./film.js').catch((e) => { window.FILM_ERROR = String(e.stack || e); });
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "civil-engineering-3d-film",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bash build.sh"
+  },
+  "dependencies": {
+    "playwright-core": "1.56.1",
+    "three": "0.180.0"
+  }
+}
