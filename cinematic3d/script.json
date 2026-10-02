@@ -163,7 +163,7 @@
     { "scene": "quiz", "pre": 1.0, "post": 2.4, "transition": "glitch",
       "lines": [
         { "text": "NOW… YOUR TURN!", "say": "Now... your turn!", "gap": 0.8, "nosub": true },
-        { "text": "Which technology creates a virtual replica of a real-world structure and can help monitor its performance?", "gap": 0.7 },
+        { "text": "Which technology creates a virtual replica of a real-world structure and can help monitor its performance?", "gap": 0.7, "nosub": true },
         { "text": "A. Total Station", "say": "A. Total Station.", "gap": 0.35, "nosub": true },
         { "text": "B. Digital Twin", "say": "B. Digital Twin.", "gap": 0.35, "nosub": true },
         { "text": "C. Theodolite", "say": "C. Theodolite.", "gap": 0.35, "nosub": true },
