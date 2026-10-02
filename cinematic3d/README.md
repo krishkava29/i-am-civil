@@ -1,10 +1,10 @@
 # Civil Engineering — From Krishna's Dwarka to AI (3D cinematic film)
 
-A 1920×1080, 24 fps cinematic film (~5:17) for the MSBTE Civil Engineering Quiz. Everything is made in
+A 1920×1080, 60 fps cinematic film (~5:17) for the MSBTE Civil Engineering Quiz. Everything is made in
 code: real-time 3D scenes (Three.js) rendered frame by frame in headless Chromium, a neural voice-over
 (Kokoro-82M, offline), and an original synthesised trailer score cut to the voice.
 
-The finished film is `CIVIL_ENGINEERING_3D.mp4` (1080p, 24 fps, 5:17, encoded to stay under GitHub's 100 MB limit).
+The finished film (1080p, 60 fps, 5:17, 420 MB) is in `film/`, split into 5 parts to fit GitHub's 100 MB limit. Double-click `film/JOIN_WINDOWS.bat` to rebuild `CIVIL_ENGINEERING_3D.mp4`.
 
 ## Rebuild
 
