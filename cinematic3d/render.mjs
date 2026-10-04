@@ -45,7 +45,7 @@ async function openPage(port) {
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
   page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log('  [page]', m.text().slice(0, 300)); });
   page.on('pageerror', (e) => console.log('  [pageerror]', e.message));
-  await page.goto(`http://localhost:${port}/cinematic3d/web/index.html?scale=${args.scale || 1}`);
+  await page.goto(`http://localhost:${port}/cinematic3d/web/index.html?scale=${args.scale || 1}&tl=${encodeURIComponent(TL_FILE)}`);
   await page.waitForFunction(() => window.FILM?.ready || window.FILM_ERROR, null, { timeout: 120000 });
   const err = await page.evaluate(() => window.FILM_ERROR);
   if (err) throw new Error(err);
@@ -83,7 +83,8 @@ async function mux(video) {
 
 const srv = await serve();
 const port = srv.address().port;
-const TL = JSON.parse(fs.readFileSync(path.join(OUT, 'timeline.json'), 'utf8'));
+const TL_FILE = args.timeline || 'timeline.json'; // e.g. --timeline=timeline_lepakshi.json (a file in out/)
+const TL = JSON.parse(fs.readFileSync(path.join(OUT, TL_FILE), 'utf8'));
 const FPS = TL.fps;
 const TOTAL = Math.ceil(TL.duration * FPS);
 

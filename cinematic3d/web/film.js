@@ -17,7 +17,7 @@ const PH = H - 2 * BAR; // picture height
 const params = new URLSearchParams(location.search);
 const SCALE = +(params.get('scale') || 1);
 
-const TL = await (await fetch('/cinematic3d/out/timeline.json')).json();
+const TL = await (await fetch('/cinematic3d/out/' + (params.get('tl') || 'timeline.json'))).json();
 const FPS = TL.fps;
 
 // ------------------------------------------------------------------ renderer + post
