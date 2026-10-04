@@ -143,19 +143,24 @@ def main():
     wav = os.path.join(OUT, 'mix_short.wav')
     sf.write(wav, mix.astype(np.float32), SR)
 
-    # video: trim each kept range, fade where needed, join, then the Lepakshi scene
+    # video: each kept range is read as its own seeked input (one trim per input keeps memory flat),
+    # fades where needed, then everything is joined and the Lepakshi scene appended
+    master = os.path.join(HERE, 'CIVIL_ENGINEERING_3D.mp4')
+    inputs = []
     chains = []
     for k, (a, b) in enumerate(KEEP):
-        f = f'[0:v]trim=start={a}:end={b},setpts=PTS-STARTPTS'
+        inputs += ['-ss', f'{a:.3f}', '-t', f'{b - a:.3f}', '-i', master]
+        f = f'[{k}:v]setpts=PTS-STARTPTS'
         if k in FADE_IN_AT:
             f += ',fade=t=in:st=0:d=0.4'
         chains.append(f + f'[v{k}]')
-    chains.append('[1:v]setpts=PTS-STARTPTS[lep]')
     n = len(KEEP)
+    inputs += ['-i', LEPAKSHI, '-i', wav]
+    chains.append(f'[{n}:v]setpts=PTS-STARTPTS[lep]')
     graph = ';'.join(chains) + ';' + ''.join(f'[v{k}]' for k in range(n)) + f'[lep]concat=n={n + 1}:v=1:a=0[v]'
     final = os.path.join(HERE, 'CIVIL_ENGINEERING_3D_SHORT.mp4')
-    subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', os.path.join(HERE, 'CIVIL_ENGINEERING_3D.mp4'), '-i', LEPAKSHI, '-i', wav,
-                    '-filter_complex', graph, '-map', '[v]', '-map', '2:a',
+    subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', *inputs,
+                    '-filter_complex', graph, '-map', '[v]', '-map', f'{n + 1}:a',
                     '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-profile:v', 'high', '-level', '4.2', '-pix_fmt', 'yuv420p', '-r', str(FPS),
                     '-af', 'loudnorm=I=-14:TP=-1.0:LRA=11', '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-shortest',
                     '-movflags', '+faststart', final], check=True)
