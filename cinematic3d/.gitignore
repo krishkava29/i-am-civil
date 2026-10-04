@@ -3,3 +3,4 @@ out/
 .models/
 preview/*.mp4
 CIVIL_ENGINEERING_3D.mp4
+__pycache__/
