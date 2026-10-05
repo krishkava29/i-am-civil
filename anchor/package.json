@@ -1,0 +1,13 @@
+{
+  "name": "nirmaan-ai-anchor",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "voice": "python3 build_voice.py",
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.10",
+    "three": "0.180.0"
+  }
+}

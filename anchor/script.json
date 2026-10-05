@@ -1,0 +1,123 @@
+{
+  "name": "NIRMAAN",
+  "subtitle": "AI CO-HOST",
+  "event": "MSBTE Civil Engineering Quiz",
+  "voice": "af_heart",
+  "speed": 0.98,
+  "pronounce": {
+    "Nirmaan": "nˈɪɹmɑːn",
+    "NIRMAAN": "nˈɪɹmɑːn",
+    "Namaste": "nˈʌməsteɪ",
+    "Krishna's": "kɹˈɪʃnɑːz",
+    "Dwarka": "dwˈɑːɹkɑː",
+    "MSBTE": "ˌɛm ˌɛs bˌiː tˌiː ˈiː",
+    "A.I.": "ˌeɪˈaɪ"
+  },
+  "cues": [
+    {
+      "host": "Good morning everyone, and welcome to the MSBTE Civil Engineering Quiz! Today I'm not alone on this stage… Nirmaan, are you there?"
+    },
+    {
+      "id": "hello",
+      "ai": "Namaste, everyone! Good morning! I am Nirmaan, your A.I. co-host for today. It is wonderful to see so many future engineers in one room.",
+      "entrance": true
+    },
+    {
+      "host": "Nirmaan, tell everyone what your name means."
+    },
+    {
+      "id": "name",
+      "ai": "Nirmaan means creation. And that is exactly what civil engineers do. The road you travelled on this morning, the hall you are sitting in right now: someone designed it, and someone built it."
+    },
+    {
+      "host": "So you must be an expert in civil engineering?"
+    },
+    {
+      "id": "expert",
+      "ai": "Well… I have read about every bridge, dam and tower humanity has ever built. But I have never lifted a single brick. A.I. can calculate. Engineers create."
+    },
+    {
+      "host": "(audience laughs) Fair enough! So what's happening today?"
+    },
+    {
+      "id": "today",
+      "ai": "Today we have a quiz that travels all the way from ancient Indian engineering to modern technology. But before that, we have prepared a short film for you. A journey from Krishna's Dwarka… to A.I."
+    },
+    {
+      "host": "Before we begin, let's welcome our chief guest… (introduce guests)"
+    },
+    {
+      "id": "guests",
+      "ai": "A very warm welcome to our respected guests. Your presence inspires every future engineer in this hall."
+    },
+    {
+      "host": "Nirmaan, any advice for our participants?"
+    },
+    {
+      "id": "advice",
+      "ai": "Trust your basics, read every question twice, and remember: great engineers are not the ones who never make mistakes. They are the ones who learn from them. All the best to every team!"
+    },
+    {
+      "host": "Thank you, Nirmaan. Lights down, please… let's begin."
+    },
+    {
+      "id": "roll",
+      "ai": "Ladies and gentlemen… from Krishna's Dwarka… to A.I. Roll the film!",
+      "then": "film"
+    },
+    {
+      "host": "(after the film) What a journey! Nirmaan, what did you think?"
+    },
+    {
+      "id": "after",
+      "ai": "Every time I watch it, I learn something new. Now it is your turn to show what you know. Let the quiz begin!"
+    }
+  ],
+  "quick": [
+    {
+      "key": "1",
+      "id": "q_thanks",
+      "ai": "Thank you!"
+    },
+    {
+      "key": "2",
+      "id": "q_yes",
+      "ai": "Absolutely!"
+    },
+    {
+      "key": "3",
+      "id": "q_applause",
+      "ai": "A big round of applause, please!"
+    },
+    {
+      "key": "4",
+      "id": "q_agree",
+      "ai": "I could not agree more."
+    },
+    {
+      "key": "5",
+      "id": "q_haha",
+      "ai": "Ha ha! Good one."
+    },
+    {
+      "key": "6",
+      "id": "q_correct",
+      "ai": "That is correct! Well done!"
+    },
+    {
+      "key": "7",
+      "id": "q_wrong",
+      "ai": "Oh, so close! Better luck next time."
+    },
+    {
+      "key": "8",
+      "id": "q_time",
+      "ai": "Time is up!"
+    },
+    {
+      "key": "9",
+      "id": "q_welcome",
+      "ai": "Welcome, welcome!"
+    }
+  ]
+}
