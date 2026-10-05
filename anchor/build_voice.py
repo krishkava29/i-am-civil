@@ -36,11 +36,11 @@ def main():
     os.makedirs(os.path.join(HERE, 'audio'), exist_ok=True)
     data = {}
     for line in lines:
-        key = json.dumps([line['ai'], voice, script['speed'], script['pronounce']], ensure_ascii=False)
+        key = json.dumps([line.get('say', line['ai']), voice, script['speed'], script['pronounce']], ensure_ascii=False)
         wav = os.path.join(cache, line['id'] + '.wav')
         mp3 = os.path.join(HERE, 'audio', line['id'] + '.mp3')
         if not (os.path.exists(wav) and os.path.exists(wav + '.key') and open(wav + '.key', encoding='utf8').read() == key):
-            ph = vo.phonemes(kokoro, line['ai'].replace('…', '...'), script['pronounce'], lang)
+            ph = vo.phonemes(kokoro, line.get('say', line['ai']).replace('…', '...').replace('—', ','), script['pronounce'], lang)
             audio, sr = kokoro.create(ph, voice=voice, speed=line.get('speed', script['speed']), is_phonemes=True)
             sf.write(wav, audio, sr)
             open(wav + '.key', 'w', encoding='utf8').write(key)

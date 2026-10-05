@@ -70,6 +70,7 @@ body.black #black{opacity:1}
 #hud .row.next{opacity:1;border-color:#3fe8ff;background:rgba(63,232,255,.08)}
 #hud .row.now{opacity:1;border-color:#ffc46a;background:rgba(255,196,106,.12)}
 #hud em{color:#ffc46a}
+#hud .part{margin:12px 0 4px;font:600 11px Jakarta;letter-spacing:.2em;color:#3fe8ff}
 #toast{position:fixed;left:50%;top:3%;transform:translate(-50%,-20px);background:rgba(2,14,26,.92);border:1px solid rgba(80,230,255,.4);
   padding:8px 16px;border-radius:8px;font:400 14px Jakarta;opacity:0;transition:all .3s;z-index:11}
 #toast.show{opacity:1;transform:translate(-50%,0)}
@@ -83,7 +84,7 @@ body.black #black{opacity:1}
 <div id="caption"></div>
 <video id="film" src="film.mp4" preload="auto" playsinline></video>
 <div id="black"></div>
-<div id="intro"><div class="t">${SCRIPT.name}</div><div class="h">PRESS ANY KEY OR CLICK TO BEGIN<br>F fullscreen · H operator panel · Space / clicker = next line</div></div>
+<div id="intro"><div class="t">${SCRIPT.name}</div><div class="h">PRESS ANY KEY OR CLICK TO BEGIN<br>F fullscreen · H operator panel · Space / clicker = next speech · S pause</div></div>
 <div id="hud"></div>
 <div id="toast"></div>
 <input id="picker" type="file" accept="video/*" style="display:none">

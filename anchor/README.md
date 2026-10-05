@@ -1,9 +1,9 @@
-# NIRMAAN: AI co-host for the opening
+# NIRMAAN: AI co-anchor for the inauguration
 
-A holographic AI anchor for the projector. You host live; each press of a presentation clicker
-(or Space) makes NIRMAAN answer with the next line of the script, in a neural voice, with a hologram
-that pulses with the voice and karaoke-style captions. After "Roll the film!" the film plays full screen,
-and NIRMAAN fades back in when it ends.
+A holographic AI co-anchor for the projector, hosting alongside Ashwini. One press of a presentation clicker
+(or Space) makes NIRMAAN deliver its next speech, in a neural voice, with a hologram
+that pulses with the voice and karaoke-style captions. Press **P** at any point to play the film full screen;
+NIRMAAN fades back in when it ends.
 
 Runs offline from a folder. No internet and no installation are needed, only Google Chrome or Microsoft Edge.
 
@@ -21,12 +21,12 @@ Test the speakers before the event. Windows volume and the hall mixer both matte
 
 | Key | Action |
 | --- | --- |
-| **Space**, **→**, **PageDown**, **Enter**, left click, or the **clicker** | NIRMAAN speaks the next line (ignored while it is still talking, to protect against double-clicks) |
-| **Shift + Space** | Skip ahead even while talking |
+| **Space**, **→**, **PageDown**, **Enter**, left click, or the **clicker** | NIRMAAN starts its next speech (ignored while it is talking, so a double-click can't cut it off) |
+| **Shift + Space** | Skip to the next paragraph immediately |
 | **←** / **PageUp** | Step back one line (doesn't speak) |
 | **R** | Repeat the last line |
-| **S** | Stop talking |
-| **1–9** | Quick replies: 1 Thank you! · 2 Absolutely! · 3 Big round of applause! · 4 I could not agree more. · 5 Ha ha! Good one. · 6 That is correct! · 7 So close! · 8 Time is up! · 9 Welcome, welcome! |
+| **S** | Pause the speech (next click resumes from the next paragraph) |
+| **1–9** | Quick replies: 1 Thank you! · 2 Thank you, Ashwini! · 3 A big round of applause, please! · 4 Over to you, Ashwini! · 5 Absolutely! · 6 I could not agree more. · 7 Welcome, welcome! · 8 That is correct! Well done! · 9 Time is up! |
 | **P** | Play the film now · **Esc** stops it and returns to NIRMAAN |
 | **O** | Choose the film file |
 | **B** | Fade to black and back |
@@ -35,34 +35,40 @@ Test the speakers before the event. Windows volume and the hall mixer both matte
 
 ## Cue sheet (print this for the host)
 
-| # | Who | Line |
-| --- | --- | --- |
-| 1 | **YOU** | Good morning everyone, and welcome to the MSBTE Civil Engineering Quiz! Today I'm not alone on this stage… Nirmaan, are you there? |
-| | *click* | |
-| 2 | NIRMAAN | Namaste, everyone! Good morning! I am Nirmaan, your A.I. co-host for today. It is wonderful to see so many future engineers in one room. *(hologram assembles)* |
-| 3 | **YOU** | Nirmaan, tell everyone what your name means. |
-| | *click* | |
-| 4 | NIRMAAN | Nirmaan means creation. And that is exactly what civil engineers do. The road you travelled on this morning, the hall you are sitting in right now: someone designed it, and someone built it. |
-| 5 | **YOU** | So you must be an expert in civil engineering? |
-| | *click* | |
-| 6 | NIRMAAN | Well… I have read about every bridge, dam and tower humanity has ever built. But I have never lifted a single brick. A.I. can calculate. Engineers create. |
-| 7 | **YOU** | *(audience laughs)* Fair enough! So what's happening today? |
-| | *click* | |
-| 8 | NIRMAAN | Today we have a quiz that travels all the way from ancient Indian engineering to modern technology. But before that, we have prepared a short film for you. A journey from Krishna's Dwarka… to A.I. |
-| 9 | **YOU** | Before we begin, let's welcome our chief guest… *(introduce guests)* |
-| | *click* | |
-| 10 | NIRMAAN | A very warm welcome to our respected guests. Your presence inspires every future engineer in this hall. |
-| 11 | **YOU** | Nirmaan, any advice for our participants? |
-| | *click* | |
-| 12 | NIRMAAN | Trust your basics, read every question twice, and remember: great engineers are not the ones who never make mistakes. They are the ones who learn from them. All the best to every team! |
-| 13 | **YOU** | Thank you, Nirmaan. Lights down, please… let's begin. |
-| | *click* | |
-| 14 | NIRMAAN | Ladies and gentlemen… from Krishna's Dwarka… to A.I. Roll the film! → *the film plays automatically* |
-| 15 | **YOU** | *(after the film)* What a journey! Nirmaan, what did you think? |
-| | *click* | |
-| 16 | NIRMAAN | Every time I watch it, I learn something new. Now it is your turn to show what you know. Let the quiz begin! |
+One click starts each of NIRMAAN's two speeches; its paragraphs then play on their own with short pauses.
+Press **S** to pause a speech (the next click resumes it). The blue dot next to the name glows while NIRMAAN talks.
 
-Lines run 5–13 seconds. Wait for NIRMAAN to finish before you speak; the blue dot next to its name glows while it talks.
+| Who | What happens |
+| --- | --- |
+| **ASHWINI** | opens the ceremony and introduces NIRMAAN, the AI co-anchor. |
+| *click* | **NIRMAAN: Welcome speech** (about 1 min 40 s) |
+| NIRMAAN | Hello, Ashwini! Thank you for that wonderful introduction. It's a pleasure to be your co-anchor today, and I'm excited to be a part of this incredible MSBTE Civil Engineering Quiz Competition, where knowledge, technology, innovation, and the spirit of healthy competition come together. |
+| NIRMAAN | And now, coming back to the occasion that has brought us all together… |
+| NIRMAAN | Today, we have gathered here for the Inauguration Ceremony of the MSBTE Civil Engineering Quiz Competition, sponsored by the Maharashtra State Board of Technical Education and organized by the Department of Civil Engineering, Guru Gobind Singh Polytechnic, Nashik. |
+| NIRMAAN | This event provides an opportunity to enhance knowledge, exchange ideas, develop skills, and experience the joy of healthy competition. |
+| NIRMAAN | With great enthusiasm, and with immense pleasure, I extend my heartfelt welcome to all our Honourable Dignitaries, Esteemed Guests, Eminent Resource Persons, Respected Faculty Members, and Dear Participants. |
+| NIRMAAN | Your presence adds great value and energy to this occasion. |
+| NIRMAAN | Once again, a very warm and hearty welcome to each and every one of you to the MSBTE Civil Engineering Quiz Competition. |
+| NIRMAAN | So, let's put our knowledge to the test, challenge our minds, embrace technology, and celebrate the ever-evolving spirit of Civil Engineering. |
+| NIRMAAN | Let the journey of knowledge, innovation, and engineering excellence begin! |
+| NIRMAAN | And now, I hand over the proceedings to my co-anchor, Ashwini, to take us forward. |
+| **ASHWINI** | continues the programme, then invites NIRMAAN to present the institution. |
+| *click* | **NIRMAAN: Our institution speech** (about 2 min 50 s) |
+| NIRMAAN | Thank you, Ashwini. |
+| NIRMAAN | It is my privilege to take you through the inspiring journey and rich legacy of Guru Gobind Singh Polytechnic. |
+| NIRMAAN | Guru Gobind Singh Polytechnic is run by the Guru Gobind Singh Foundation, established in 1978 by prominent Punjabi residents of Nashik, inspired by the values of the great Saint-Soldier and the tenth Guru of Sikhism, Guru Gobind Singh Ji. |
+| NIRMAAN | Our institution has always believed that education is not only about knowledge, but also about nurturing character, values, discipline, and responsibility. |
+| NIRMAAN | The growth and success of our institution have been guided by our visionary leadership and distinguished Management Committee, whose continuous support and commitment have helped us achieve new milestones in education. |
+| NIRMAAN | Under the valuable guidance of our respected Principal, we continue to move forward with a strong focus on academic excellence, technical education, innovation, and the overall development of our students. |
+| NIRMAAN | We are equally proud of our team of highly qualified and dedicated faculty members, who work tirelessly to shape young minds and prepare our students for successful professional careers. |
+| NIRMAAN | Our commitment to quality and innovation has also been recognized through AICTE initiatives and achievements, along with a 4-Star rating under the Institution's Innovation Council, I I C, reflecting our efforts towards fostering innovation, creativity, and an entrepreneurial mindset among our students. |
+| NIRMAAN | With state-of-the-art laboratories, a well-equipped library, modern learning resources, and a vibrant academic environment, our institution provides students with the platform to learn, explore, experiment, and innovate. |
+| NIRMAAN | This year is particularly special as we proudly celebrate 25 glorious years of excellence — our Silver Jubilee. |
+| NIRMAAN | And today, the organization of the MSBTE Civil Engineering Quiz Competition adds yet another feather to our cap, further reflecting our commitment to technical learning, innovation, and healthy competition. |
+| NIRMAAN | From strong foundations to greater heights — Guru Gobind Singh Polytechnic continues to build excellence. |
+| NIRMAAN | Thank you, everyone. |
+| NIRMAAN | And now, I hand over the proceedings to my co-anchor, Ashwini, to take us forward. Over to you, Ashwini! |
+| **ASHWINI** | takes the proceedings forward. |
 
 ## Changing the script, name or voice
 

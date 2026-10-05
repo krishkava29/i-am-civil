@@ -205,8 +205,13 @@ const S = {
 
 function speak(cue) {
   stopSpeaking();
+  if (S.chainTimer && !aiCues.includes(cue)) {
+    clearTimeout(S.chainTimer);
+    S.chainTimer = null;
+  }
   const a = audio[cue.id];
   a.currentTime = 0;
+  a.playbackRate = S.rate || 1;
   a.play().catch((e) => toast('Audio blocked: click the page once, then try again (' + e.message + ')'));
   S.speaking = cue;
   S.lastSpoke = cue;
@@ -217,11 +222,27 @@ function speak(cue) {
     if (S.speaking === cue) S.speaking = null;
     S.captionUntil = performance.now() + 2200;
     if (cue.then === 'film') setTimeout(() => playFilm(), 900);
+    // paragraphs of one speech continue on their own after a short pause
+    if (cue.chain != null && aiCues[S.next]) {
+      S.captionUntil = Infinity;
+      S.chainTimer = setTimeout(() => {
+        S.chainTimer = null;
+        speak(aiCues[S.next]);
+        S.next++;
+        updateHud();
+      }, cue.chain * 1000);
+    }
   };
   renderCaption(cue, 0);
   updateHud();
 }
 function stopSpeaking() {
+  if (S.chainTimer) {
+    clearTimeout(S.chainTimer);
+    S.chainTimer = null;
+    S.captionUntil = performance.now() + 600;
+    toast('Paused — next click continues the speech');
+  }
   if (!S.speaking) return;
   const a = audio[S.speaking.id];
   a.pause();
@@ -231,9 +252,13 @@ function stopSpeaking() {
 }
 function nextCue(force = false) {
   if (S.film) return;
-  if (S.speaking && !force) {
-    toast('NIRMAAN is still speaking — Shift+Space to skip ahead');
+  if ((S.speaking || S.chainTimer) && !force) {
+    toast('NIRMAAN is still speaking — S to pause, Shift+Space to skip ahead');
     return;
+  }
+  if (S.chainTimer) {
+    clearTimeout(S.chainTimer);
+    S.chainTimer = null;
   }
   if (S.next >= aiCues.length) {
     toast('End of script');
@@ -308,8 +333,9 @@ function updateHud() {
   const rows = SCRIPT.cues.map((c, i) => {
     const isNext = aiCues[S.next] && aiCues[S.next].index === i;
     const isNow = S.speaking && S.speaking.index === i;
-    const who = c.ai ? `<b>${SCRIPT.name}</b>` : '<i>YOU</i>';
-    return `<div class="row ${c.ai ? 'ai' : 'host'} ${isNext ? 'next' : ''} ${isNow ? 'now' : ''}">${who} ${c.ai || c.host}${c.then === 'film' ? ' <em>→ film</em>' : ''}</div>`;
+    const who = c.ai ? `<b>${SCRIPT.name}</b>` : '<i>HOST</i>';
+    const head = c.part && (!SCRIPT.cues[i - 1] || SCRIPT.cues[i - 1].part !== c.part) ? `<div class="part">▶ ${c.part} — one click plays the whole speech</div>` : '';
+    return `${head}<div class="row ${c.ai ? 'ai' : 'host'} ${isNext ? 'next' : ''} ${isNow ? 'now' : ''}">${who} ${c.ai || c.host}${c.then === 'film' ? ' <em>→ film</em>' : ''}</div>`;
   }).join('');
   const quickRows = SCRIPT.quick.map((c) => `<span><kbd>${c.key}</kbd> ${c.ai}</span>`).join('');
   hud.innerHTML = `<h3>OPERATOR · press H to hide</h3>
@@ -378,11 +404,7 @@ addEventListener('mousedown', (e) => {
 function start() {
   S.started = true;
   $('#intro').classList.add('hide');
-  // unlock audio playback on this first gesture
-  for (const a of Object.values(audio)) {
-    a.muted = true;
-    a.play().then(() => { a.pause(); a.currentTime = 0; a.muted = false; }).catch(() => { a.muted = false; });
-  }
+  // this first key press also gives the page permission to play sound
 }
 
 // ------------------------------------------------------------------ animation loop
@@ -460,6 +482,7 @@ updateHud();
 frame();
 // Test hook for automated screenshots: window.NIRMAAN.pose(build, level)
 window.NIRMAAN = {
+  rate: (r) => { S.rate = r; },
   state: () => ({ next: S.next, speaking: S.speaking && S.speaking.id, film: S.film, filmMissing, src: video.currentSrc, err: video.error && video.error.code, ready: video.readyState }),
   pose(build, lvl) {
     S.built = S.buildTarget = build;

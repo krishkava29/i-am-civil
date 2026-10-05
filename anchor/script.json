@@ -1,76 +1,178 @@
 {
   "name": "NIRMAAN",
-  "subtitle": "AI CO-HOST",
-  "event": "MSBTE Civil Engineering Quiz",
+  "subtitle": "AI CO-ANCHOR",
+  "event": "MSBTE Civil Engineering Quiz Competition",
   "voice": "af_heart",
   "speed": 0.98,
   "pronounce": {
     "Nirmaan": "nˈɪɹmɑːn",
     "NIRMAAN": "nˈɪɹmɑːn",
-    "Namaste": "nˈʌməsteɪ",
-    "Krishna's": "kɹˈɪʃnɑːz",
-    "Dwarka": "dwˈɑːɹkɑː",
     "MSBTE": "ˌɛm ˌɛs bˌiː tˌiː ˈiː",
-    "A.I.": "ˌeɪˈaɪ"
+    "Ashwini": "ˈʌʃwɪniː",
+    "Guru": "ɡˈʊɹuː",
+    "Gobind": "ɡˈoʊbɪnd",
+    "Singh": "sˈɪŋ",
+    "Ji": "dʒˈiː",
+    "Nashik": "nˈɑːʃɪk",
+    "Punjabi": "pʌndʒˈɑːbiː",
+    "Sikhism": "sˈɪkɪzəm",
+    "Maharashtra": "mˌʌhɑːɹˈɑːʃtɹə",
+    "AICTE": "ˌeɪ ˌaɪ sˌiː tˌiː ˈiː",
+    "IIC": "ˌaɪ ˌaɪ sˈiː"
   },
   "cues": [
     {
-      "host": "Good morning everyone, and welcome to the MSBTE Civil Engineering Quiz! Today I'm not alone on this stage… Nirmaan, are you there?"
+      "host": "ASHWINI opens the ceremony and introduces NIRMAAN, the AI co-anchor."
     },
     {
-      "id": "hello",
-      "ai": "Namaste, everyone! Good morning! I am Nirmaan, your A.I. co-host for today. It is wonderful to see so many future engineers in one room.",
-      "entrance": true
+      "id": "w01",
+      "ai": "Hello, Ashwini! Thank you for that wonderful introduction. It's a pleasure to be your co-anchor today, and I'm excited to be a part of this incredible MSBTE Civil Engineering Quiz Competition, where knowledge, technology, innovation, and the spirit of healthy competition come together.",
+      "part": "Welcome",
+      "entrance": true,
+      "chain": 1.0
     },
     {
-      "host": "Nirmaan, tell everyone what your name means."
+      "id": "w02",
+      "ai": "And now, coming back to the occasion that has brought us all together…",
+      "part": "Welcome",
+      "chain": 0.8
     },
     {
-      "id": "name",
-      "ai": "Nirmaan means creation. And that is exactly what civil engineers do. The road you travelled on this morning, the hall you are sitting in right now: someone designed it, and someone built it."
+      "id": "w03",
+      "ai": "Today, we have gathered here for the Inauguration Ceremony of the MSBTE Civil Engineering Quiz Competition, sponsored by the Maharashtra State Board of Technical Education and organized by the Department of Civil Engineering, Guru Gobind Singh Polytechnic, Nashik.",
+      "part": "Welcome",
+      "chain": 0.9
     },
     {
-      "host": "So you must be an expert in civil engineering?"
+      "id": "w04",
+      "ai": "This event provides an opportunity to enhance knowledge, exchange ideas, develop skills, and experience the joy of healthy competition.",
+      "part": "Welcome",
+      "chain": 0.9
     },
     {
-      "id": "expert",
-      "ai": "Well… I have read about every bridge, dam and tower humanity has ever built. But I have never lifted a single brick. A.I. can calculate. Engineers create."
+      "id": "w05",
+      "ai": "With great enthusiasm, and with immense pleasure, I extend my heartfelt welcome to all our Honourable Dignitaries, Esteemed Guests, Eminent Resource Persons, Respected Faculty Members, and Dear Participants.",
+      "part": "Welcome",
+      "chain": 0.7
     },
     {
-      "host": "(audience laughs) Fair enough! So what's happening today?"
+      "id": "w06",
+      "ai": "Your presence adds great value and energy to this occasion.",
+      "part": "Welcome",
+      "chain": 0.8
     },
     {
-      "id": "today",
-      "ai": "Today we have a quiz that travels all the way from ancient Indian engineering to modern technology. But before that, we have prepared a short film for you. A journey from Krishna's Dwarka… to A.I."
+      "id": "w07",
+      "ai": "Once again, a very warm and hearty welcome to each and every one of you to the MSBTE Civil Engineering Quiz Competition.",
+      "part": "Welcome",
+      "chain": 0.9
     },
     {
-      "host": "Before we begin, let's welcome our chief guest… (introduce guests)"
+      "id": "w08",
+      "ai": "So, let's put our knowledge to the test, challenge our minds, embrace technology, and celebrate the ever-evolving spirit of Civil Engineering.",
+      "part": "Welcome",
+      "chain": 0.5
     },
     {
-      "id": "guests",
-      "ai": "A very warm welcome to our respected guests. Your presence inspires every future engineer in this hall."
+      "id": "w09",
+      "ai": "Let the journey of knowledge, innovation, and engineering excellence begin!",
+      "part": "Welcome",
+      "chain": 1.4
     },
     {
-      "host": "Nirmaan, any advice for our participants?"
+      "id": "w10",
+      "ai": "And now, I hand over the proceedings to my co-anchor, Ashwini, to take us forward.",
+      "part": "Welcome"
     },
     {
-      "id": "advice",
-      "ai": "Trust your basics, read every question twice, and remember: great engineers are not the ones who never make mistakes. They are the ones who learn from them. All the best to every team!"
+      "host": "ASHWINI continues the programme, then invites NIRMAAN to present the institution."
     },
     {
-      "host": "Thank you, Nirmaan. Lights down, please… let's begin."
+      "id": "g01",
+      "ai": "Thank you, Ashwini.",
+      "part": "Our institution",
+      "chain": 0.6
     },
     {
-      "id": "roll",
-      "ai": "Ladies and gentlemen… from Krishna's Dwarka… to A.I. Roll the film!",
-      "then": "film"
+      "id": "g02",
+      "ai": "It is my privilege to take you through the inspiring journey and rich legacy of Guru Gobind Singh Polytechnic.",
+      "part": "Our institution",
+      "chain": 0.9
     },
     {
-      "host": "(after the film) What a journey! Nirmaan, what did you think?"
+      "id": "g03",
+      "ai": "Guru Gobind Singh Polytechnic is run by the Guru Gobind Singh Foundation, established in 1978 by prominent Punjabi residents of Nashik, inspired by the values of the great Saint-Soldier and the tenth Guru of Sikhism, Guru Gobind Singh Ji.",
+      "part": "Our institution",
+      "chain": 0.9,
+      "say": "Guru Gobind Singh Polytechnic is run by the Guru Gobind Singh Foundation, established in nineteen seventy-eight by prominent Punjabi residents of Nashik, inspired by the values of the great Saint-Soldier and the tenth Guru of Sikhism, Guru Gobind Singh Ji."
     },
     {
-      "id": "after",
-      "ai": "Every time I watch it, I learn something new. Now it is your turn to show what you know. Let the quiz begin!"
+      "id": "g04",
+      "ai": "Our institution has always believed that education is not only about knowledge, but also about nurturing character, values, discipline, and responsibility.",
+      "part": "Our institution",
+      "chain": 0.9
+    },
+    {
+      "id": "g05",
+      "ai": "The growth and success of our institution have been guided by our visionary leadership and distinguished Management Committee, whose continuous support and commitment have helped us achieve new milestones in education.",
+      "part": "Our institution",
+      "chain": 0.9
+    },
+    {
+      "id": "g06",
+      "ai": "Under the valuable guidance of our respected Principal, we continue to move forward with a strong focus on academic excellence, technical education, innovation, and the overall development of our students.",
+      "part": "Our institution",
+      "chain": 0.9
+    },
+    {
+      "id": "g07",
+      "ai": "We are equally proud of our team of highly qualified and dedicated faculty members, who work tirelessly to shape young minds and prepare our students for successful professional careers.",
+      "part": "Our institution",
+      "chain": 0.9
+    },
+    {
+      "id": "g08",
+      "ai": "Our commitment to quality and innovation has also been recognized through AICTE initiatives and achievements, along with a 4-Star rating under the Institution's Innovation Council, I I C, reflecting our efforts towards fostering innovation, creativity, and an entrepreneurial mindset among our students.",
+      "part": "Our institution",
+      "chain": 0.9
+    },
+    {
+      "id": "g09",
+      "ai": "With state-of-the-art laboratories, a well-equipped library, modern learning resources, and a vibrant academic environment, our institution provides students with the platform to learn, explore, experiment, and innovate.",
+      "part": "Our institution",
+      "chain": 1.0
+    },
+    {
+      "id": "g10",
+      "ai": "This year is particularly special as we proudly celebrate 25 glorious years of excellence — our Silver Jubilee.",
+      "part": "Our institution",
+      "chain": 1.0
+    },
+    {
+      "id": "g11",
+      "ai": "And today, the organization of the MSBTE Civil Engineering Quiz Competition adds yet another feather to our cap, further reflecting our commitment to technical learning, innovation, and healthy competition.",
+      "part": "Our institution",
+      "chain": 1.0
+    },
+    {
+      "id": "g12",
+      "ai": "From strong foundations to greater heights — Guru Gobind Singh Polytechnic continues to build excellence.",
+      "part": "Our institution",
+      "chain": 1.2
+    },
+    {
+      "id": "g13",
+      "ai": "Thank you, everyone.",
+      "part": "Our institution",
+      "chain": 0.8
+    },
+    {
+      "id": "g14",
+      "ai": "And now, I hand over the proceedings to my co-anchor, Ashwini, to take us forward. Over to you, Ashwini!",
+      "part": "Our institution"
+    },
+    {
+      "host": "ASHWINI takes the proceedings forward."
     }
   ],
   "quick": [
@@ -81,8 +183,8 @@
     },
     {
       "key": "2",
-      "id": "q_yes",
-      "ai": "Absolutely!"
+      "id": "q_thanks_ash",
+      "ai": "Thank you, Ashwini!"
     },
     {
       "key": "3",
@@ -91,33 +193,33 @@
     },
     {
       "key": "4",
+      "id": "q_over",
+      "ai": "Over to you, Ashwini!"
+    },
+    {
+      "key": "5",
+      "id": "q_yes",
+      "ai": "Absolutely!"
+    },
+    {
+      "key": "6",
       "id": "q_agree",
       "ai": "I could not agree more."
     },
     {
-      "key": "5",
-      "id": "q_haha",
-      "ai": "Ha ha! Good one."
+      "key": "7",
+      "id": "q_welcome",
+      "ai": "Welcome, welcome!"
     },
     {
-      "key": "6",
+      "key": "8",
       "id": "q_correct",
       "ai": "That is correct! Well done!"
     },
     {
-      "key": "7",
-      "id": "q_wrong",
-      "ai": "Oh, so close! Better luck next time."
-    },
-    {
-      "key": "8",
+      "key": "9",
       "id": "q_time",
       "ai": "Time is up!"
-    },
-    {
-      "key": "9",
-      "id": "q_welcome",
-      "ai": "Welcome, welcome!"
     }
   ]
 }
