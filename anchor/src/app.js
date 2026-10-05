@@ -1,33 +1,40 @@
-// NIRMAAN — a holographic AI co-host that speaks on cue.
-// The human host talks; a clicker press (Space / → / PageDown / Enter / click) makes NIRMAAN answer
-// with the next line of script.json. The hologram pulses with the recorded voice's loudness envelope.
+// NIRMAAN — a live 3D AI co-anchor. A clicker press (Space / → / PageDown / Enter / click) starts
+// NIRMAAN's next speech; between speeches she listens to the room through the microphone (turns to the
+// co-anchor, nods, smiles at applause). Lip-sync is driven by mouth-shape tracks analysed from the voice.
 import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import SCRIPT from '../script.json';
 import { VOICE, ENV_RATE } from './voice-data.js';
+import { buildAvatar } from './avatar.js';
+import { buildStudio } from './studio.js';
 
 const $ = (s) => document.querySelector(s);
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const lerp = (a, b, k) => a + (b - a) * k;
 const smooth = (x) => x * x * (3 - 2 * x);
 
-// ------------------------------------------------------------------ renderer
+// ------------------------------------------------------------------ renderer + scene
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.localClippingEnabled = true;
 $('#stage').appendChild(renderer.domElement);
-
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x020611, 0.035);
-const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.1, 200);
+const pm = new THREE.PMREMGenerator(renderer);
+scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.45;
+const camera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.1, 200);
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.7, 0.45, 0.62);
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.35, 0.5, 0.85);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 addEventListener('resize', () => {
@@ -37,156 +44,89 @@ addEventListener('resize', () => {
   composer.setSize(innerWidth, innerHeight);
 });
 
-const CYAN = new THREE.Color(0x3fe8ff);
-const GOLD = new THREE.Color(0xffc46a);
+const studio = buildStudio(scene, SCRIPT);
+const avatar = buildAvatar();
+scene.add(avatar.root);
 
-// backdrop: deep navy dome with a soft glow behind the hologram
-const dome = new THREE.Mesh(new THREE.SphereGeometry(80, 32, 16), new THREE.ShaderMaterial({
-  side: THREE.BackSide, depthWrite: false, fog: false,
-  vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
-  fragmentShader: `varying vec3 vP; void main(){
-    float g = smoothstep(1.2, 0.0, length(vP.xy - vec2(0.0, 0.05)) + max(vP.z, 0.0));
-    vec3 c = mix(vec3(0.004, 0.012, 0.035), vec3(0.02, 0.07, 0.13), g);
-    gl_FragColor = vec4(c, 1.0); }`
-}));
-scene.add(dome);
-
-// glowing grid floor with ripples while NIRMAAN listens/speaks
-const floorMat = new THREE.ShaderMaterial({
-  transparent: true, depthWrite: false,
-  uniforms: { uT: { value: 0 }, uLevel: { value: 0 }, uOn: { value: 0 } },
-  vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }',
-  fragmentShader: `uniform float uT, uLevel, uOn; varying vec3 vW;
-    void main(){
-      vec2 g = abs(fract(vW.xz / 1.2) - 0.5);
-      float line = smoothstep(0.47, 0.5, max(g.x, g.y));
-      float r = length(vW.xz);
-      float ripple = smoothstep(0.08, 0.0, abs(fract(r * 0.35 - uT * 0.35) - 0.5) - 0.42) * (0.25 + uLevel);
-      float fade = exp(-r * 0.12);
-      vec3 col = vec3(0.25, 0.9, 1.0);
-      float a = (line * 0.22 + ripple * 0.3) * fade * (0.25 + uOn * 0.75);
-      gl_FragColor = vec4(col * (0.7 + uLevel * 0.5), a); }`
+// materialise effect: a clipping plane rises through the avatar with a glowing scan ring
+const clip = new THREE.Plane(new THREE.Vector3(0, -1, 0), -10);
+avatar.root.traverse((m) => {
+  if (m.isMesh) {
+    m.material = m.material.clone();
+    m.material.clippingPlanes = [clip];
+  }
 });
-const floor = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), floorMat);
-floor.rotation.x = -Math.PI / 2;
-floor.position.y = -2.2;
-scene.add(floor);
+const scanRing = new THREE.Mesh(new THREE.TorusGeometry(1.95, 0.02, 8, 96), new THREE.MeshBasicMaterial({ color: new THREE.Color(0x4fe3ff).multiplyScalar(1.6), transparent: true, opacity: 0 }));
+scanRing.rotation.x = Math.PI / 2;
+scene.add(scanRing);
+const sparks = (() => {
+  const n = 500;
+  const p = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const r = 1 + Math.random() * 1.2;
+    p.set([Math.cos(a) * r, Math.random(), Math.sin(a) * r * 0.6], i * 3);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  const pts = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.06, color: 0x8ff0ff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+  scene.add(pts);
+  return pts;
+})();
 
-// hologram projector pedestal + beam
-const pedestal = new THREE.Group();
-const ped = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.55, 0.35, 6), new THREE.MeshStandardMaterial({ color: 0x0b1622, metalness: 0.8, roughness: 0.35 }));
-pedestal.add(ped);
-const pedRing = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.03, 8, 6), new THREE.MeshBasicMaterial({ color: CYAN.clone().multiplyScalar(3) }));
-pedRing.rotation.x = Math.PI / 2;
-pedRing.rotation.z = Math.PI / 6;
-pedRing.position.y = 0.18;
-pedestal.add(pedRing);
-pedestal.position.y = -2.05;
-scene.add(pedestal);
-scene.add(new THREE.HemisphereLight(0x3a6a9a, 0x050a12, 1.2));
-const key = new THREE.PointLight(0x7fdcff, 30, 0, 2);
-key.position.set(0, 1, 3);
-scene.add(key);
-const beamMat = new THREE.ShaderMaterial({
-  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-  uniforms: { uO: { value: 0 }, uT: { value: 0 } },
-  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
-  fragmentShader: `uniform float uO, uT; varying vec2 vUv;
-    void main(){ float s = 0.7 + 0.3*sin(vUv.y*40.0 - uT*6.0); gl_FragColor = vec4(vec3(0.3,0.85,1.0), uO * (1.0 - vUv.y) * s * 0.09); }`
-});
-const beam = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.05, 3.6, 48, 1, true), beamMat);
-beam.position.y = 0.0;
-scene.add(beam);
-
-// ------------------------------------------------------------------ NIRMAAN
-const holo = new THREE.Group();
-holo.position.y = 0.35;
-scene.add(holo);
-const coreMat = new THREE.MeshBasicMaterial({ color: GOLD.clone().multiplyScalar(2.5) });
-const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.42, 4), coreMat);
-holo.add(core);
-const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: 0xffd9a0, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
-halo.scale.setScalar(3.2);
-holo.add(halo);
-
-// geodesic shell made of points + edges, displaced by the voice in the vertex shader
-const shellGeo = new THREE.IcosahedronGeometry(1.15, 5);
-const shellUniforms = { uT: { value: 0 }, uLevel: { value: 0 }, uBuild: { value: 0 }, uColA: { value: CYAN.clone() }, uColB: { value: GOLD.clone() } };
-const shellVS = `uniform float uT, uLevel, uBuild; varying float vH; varying float vA;
-  float hash(vec3 p){ return fract(sin(dot(p, vec3(12.9898,78.233,37.719)))*43758.5453); }
-  void main(){
-    vec3 n = normalize(position);
-    float w = sin(n.y*6.0 + uT*2.0)*0.5 + sin(n.x*5.0 - uT*1.6)*0.5 + sin(n.z*7.0 + uT*2.4)*0.5;
-    float d = 1.0 + w * (0.015 + uLevel*0.10);
-    float h = hash(position);
-    float b = clamp((uBuild*1.6 - h*0.6 - (n.y*0.5+0.5)*0.5), 0.0, 1.0);
-    vec3 p = n * 1.15 * d;
-    p = mix(vec3(n.x*3.0, -2.6 + h*0.2, n.z*3.0), p, b);
-    vH = n.y; vA = b;
-    vec4 mv = modelViewMatrix * vec4(p, 1.0);
-    gl_PointSize = (2.0 + uLevel*2.5) * (6.0 / -mv.z);
-    gl_Position = projectionMatrix * mv; }`;
-const shellPts = new THREE.Points(shellGeo, new THREE.ShaderMaterial({
-  uniforms: shellUniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-  vertexShader: shellVS,
-  fragmentShader: `uniform vec3 uColA, uColB; uniform float uLevel; varying float vH; varying float vA;
-    void main(){ vec2 c = gl_PointCoord - 0.5; float a = smoothstep(0.5, 0.0, length(c));
-      vec3 col = mix(uColA, uColB, smoothstep(-0.2, 1.0, vH)) * (0.85 + uLevel*0.9);
-      gl_FragColor = vec4(col, a * vA); }`
-}));
-holo.add(shellPts);
-const wire = new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.IcosahedronGeometry(1.15, 2)), new THREE.ShaderMaterial({
-  uniforms: shellUniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-  vertexShader: shellVS.replace('gl_PointSize = (2.0 + uLevel*2.5) * (6.0 / -mv.z);', ''),
-  fragmentShader: `uniform vec3 uColA; uniform float uLevel; varying float vA;
-    void main(){ gl_FragColor = vec4(uColA * (0.7 + uLevel*0.8), 0.22 * vA); }`
-}));
-holo.add(wire);
-
-// orbit rings
-const rings = [[1.55, 0.012, 1.25, 0.3], [1.8, 0.008, -0.6, 1.1], [2.05, 0.006, 0.2, -0.8]].map(([r, t, rx, rz], k) => {
-  const m = new THREE.Mesh(new THREE.TorusGeometry(r, t, 6, 200), new THREE.MeshBasicMaterial({ color: (k === 1 ? GOLD : CYAN).clone().multiplyScalar(1.3), transparent: true, opacity: 0 }));
-  m.rotation.set(rx, 0, rz);
-  const dot = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), new THREE.MeshBasicMaterial({ color: GOLD.clone().multiplyScalar(2.5), transparent: true, opacity: 0 }));
-  dot.position.x = r;
-  m.add(dot);
-  holo.add(m);
-  return m;
-});
-
-// voice equaliser: 96 bars on a ring facing the audience
-const NB = 96;
-const bars = new THREE.InstancedMesh(new THREE.BoxGeometry(0.025, 1, 0.025).translate(0, 0.5, 0), new THREE.MeshBasicMaterial({ color: CYAN.clone().multiplyScalar(1.4), transparent: true, opacity: 0 }), NB);
-holo.add(bars);
-const m4 = new THREE.Matrix4();
-const q = new THREE.Quaternion();
-const z = new THREE.Vector3(0, 0, 1);
-const barSeed = Array.from({ length: NB }, (_, i) => Math.sin(i * 12.9898) * 43758.5453 % 1);
-
-// floating dust
-const dustN = 900;
-const dustPos = new Float32Array(dustN * 3);
-for (let i = 0; i < dustN; i++) {
-  dustPos[i * 3] = (Math.random() - 0.5) * 24;
-  dustPos[i * 3 + 1] = (Math.random() - 0.5) * 10;
-  dustPos[i * 3 + 2] = (Math.random() - 0.5) * 16 - 3;
+// ------------------------------------------------------------------ camera: TV shots with cuts
+const SHOTS = {
+  wide: { pos: [-3.6, 0.2, 21], look: [0, -1.7, 0], fov: 36, drift: [0.9, 0.1, -0.8] },
+  medium: { pos: [0, -0.55, 11.8], look: [0, -1.35, 0], fov: 30, drift: [0.35, 0.05, -0.6] },
+  close: { pos: [0.45, -0.3, 8.4], look: [0, -0.5, 0], fov: 30, drift: [0.2, 0.03, -0.45] },
+  angle: { pos: [5.6, -0.45, 9.8], look: [0, -0.85, 0], fov: 30, drift: [-0.4, 0.05, -0.35] }
+};
+const cam = { shot: 'medium', since: 0 };
+function cut(name) {
+  if (cam.shot === name || !SHOTS[name]) return;
+  cam.shot = name;
+  cam.since = performance.now() / 1000;
 }
-const dustGeo = new THREE.BufferGeometry();
-dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
-const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ size: 0.035, color: 0x8fe9ff, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending }));
-scene.add(dust);
+function placeCamera(t) {
+  const s = SHOTS[cam.shot];
+  const k = clamp((t - cam.since) / 14);
+  camera.position.set(s.pos[0] + s.drift[0] * k, s.pos[1] + s.drift[1] * k, s.pos[2] + s.drift[2] * k);
+  camera.position.x += Math.sin(t * 0.21) * 0.04;
+  camera.position.y += Math.sin(t * 0.17) * 0.03;
+  camera.fov = s.fov;
+  camera.updateProjectionMatrix();
+  camera.lookAt(...s.look);
+}
 
-function glowTexture() {
-  const c = document.createElement('canvas');
-  c.width = c.height = 128;
-  const g = c.getContext('2d');
-  const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-  gr.addColorStop(0, 'rgba(255,255,255,1)');
-  gr.addColorStop(0.25, 'rgba(255,255,255,0.35)');
-  gr.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = gr;
-  g.fillRect(0, 0, 128, 128);
-  return new THREE.CanvasTexture(c);
+// ------------------------------------------------------------------ microphone (room listening)
+const mic = { ready: false, level: 0, slow: 0, analyser: null, buf: null, applause: 0, loudFor: 0, side: localStorage.getItem('nirmaan-side') || 'left' };
+async function startMic() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: true } });
+    const ctx = new AudioContext();
+    const src = ctx.createMediaStreamSource(stream);
+    mic.analyser = ctx.createAnalyser();
+    mic.analyser.fftSize = 1024;
+    mic.buf = new Float32Array(mic.analyser.fftSize);
+    src.connect(mic.analyser);
+    mic.ready = true;
+    updateHud();
+  } catch (e) {
+    toast('Microphone not available — NIRMAAN will use idle motions only');
+  }
+}
+function readMic(dt) {
+  if (!mic.ready) return;
+  mic.analyser.getFloatTimeDomainData(mic.buf);
+  let s = 0;
+  for (let i = 0; i < mic.buf.length; i++) s += mic.buf[i] * mic.buf[i];
+  const rms = Math.sqrt(s / mic.buf.length);
+  const lvl = clamp((rms - 0.008) * 18);
+  mic.level = lerp(mic.level, lvl, lvl > mic.level ? 0.4 : 0.08);
+  mic.slow = lerp(mic.slow, mic.level, dt * 1.2);
+  // applause: loud and sustained for over a second
+  mic.loudFor = mic.level > 0.55 ? mic.loudFor + dt : Math.max(0, mic.loudFor - dt * 2);
+  mic.applause = clamp(mic.applause + (mic.loudFor > 1.0 ? dt * 1.5 : -dt * 0.35));
 }
 
 // ------------------------------------------------------------------ show state
@@ -198,13 +138,10 @@ for (const c of [...aiCues, ...SCRIPT.quick]) {
   a.preload = 'auto';
   audio[c.id] = a;
 }
-const S = {
-  started: false, built: 0, buildTarget: 0, next: 0, speaking: null, speakStart: 0, lastSpoke: null,
-  black: false, film: false, captionLine: null, captionUntil: 0
-};
+const S = { started: false, next: 0, speaking: null, lastSpoke: null, black: false, film: false, captionLine: null, captionUntil: 0, chainTimer: null, present: 0, presentTarget: 0, captions: false, para: 0, lastSpeechEnd: -100 };
 
 function speak(cue) {
-  stopSpeaking();
+  stopSpeaking(true);
   if (S.chainTimer && !aiCues.includes(cue)) {
     clearTimeout(S.chainTimer);
     S.chainTimer = null;
@@ -217,12 +154,24 @@ function speak(cue) {
   S.lastSpoke = cue;
   S.captionLine = cue;
   S.captionUntil = Infinity;
-  if (cue.entrance || S.buildTarget === 0) S.buildTarget = 1;
+  if (cue.entrance || S.presentTarget === 0) S.presentTarget = 1;
+  // camera direction: open a speech wide → medium, then alternate medium / close / angle by paragraph
+  const first = !aiCues[aiCues.indexOf(cue) - 1] || aiCues[aiCues.indexOf(cue) - 1].part !== cue.part || !aiCues.includes(cue);
+  if (aiCues.includes(cue)) {
+    if (first) {
+      S.para = 0;
+      showStrap();
+      cut('medium');
+    } else {
+      S.para++;
+      cut(['close', 'medium', 'angle', 'close', 'medium'][S.para % 5]);
+    }
+  }
   a.onended = () => {
     if (S.speaking === cue) S.speaking = null;
+    S.lastSpeechEnd = performance.now() / 1000;
     S.captionUntil = performance.now() + 2200;
     if (cue.then === 'film') setTimeout(() => playFilm(), 900);
-    // paragraphs of one speech continue on their own after a short pause
     if (cue.chain != null && aiCues[S.next]) {
       S.captionUntil = Infinity;
       S.chainTimer = setTimeout(() => {
@@ -231,23 +180,26 @@ function speak(cue) {
         S.next++;
         updateHud();
       }, cue.chain * 1000);
+    } else if (aiCues.includes(cue)) {
+      setTimeout(() => { if (!S.speaking) cut('medium'); }, 1500);
     }
   };
   renderCaption(cue, 0);
   updateHud();
 }
-function stopSpeaking() {
+function stopSpeaking(silent = false) {
   if (S.chainTimer) {
     clearTimeout(S.chainTimer);
     S.chainTimer = null;
     S.captionUntil = performance.now() + 600;
-    toast('Paused — next click continues the speech');
+    if (!silent) toast('Paused — next click continues the speech');
   }
   if (!S.speaking) return;
   const a = audio[S.speaking.id];
   a.pause();
   a.onended = null;
   S.speaking = null;
+  S.lastSpeechEnd = performance.now() / 1000;
   S.captionUntil = performance.now() + 600;
 }
 function nextCue(force = false) {
@@ -269,11 +221,33 @@ function nextCue(force = false) {
   updateHud();
 }
 
+// lower-third name strap, TV style
+let strapTimer;
+function showStrap() {
+  const el = $('#strap');
+  el.classList.add('show');
+  clearTimeout(strapTimer);
+  strapTimer = setTimeout(() => el.classList.remove('show'), 7000);
+}
+
 // ------------------------------------------------------------------ film playback
 const video = $('#film');
+const FILM_NAMES = ['film.mp4', 'CIVIL_ENGINEERING_3D_SHORT.mp4', 'CIVIL_ENGINEERING_3D.mp4'];
+let filmTry = 0;
+let filmMissing = false;
+let picked = false;
+video.addEventListener('error', () => {
+  if (!picked && ++filmTry < FILM_NAMES.length) {
+    video.src = FILM_NAMES[filmTry];
+    return;
+  }
+  filmMissing = true;
+  updateHud();
+});
+video.addEventListener('loadedmetadata', () => updateHud());
 function playFilm() {
   if (filmMissing || (!video.currentSrc && !video.src)) {
-    toast('Film not found (put film.mp4 next to this page) — press O to choose the MP4');
+    toast('Film not found (put the MP4 next to this page) — press O to choose it');
     return;
   }
   S.film = true;
@@ -290,20 +264,6 @@ function stopFilm() {
   updateHud();
 }
 video.addEventListener('ended', stopFilm);
-// look for the film next to this page under any of these names
-const FILM_NAMES = ['film.mp4', 'CIVIL_ENGINEERING_3D_SHORT.mp4', 'CIVIL_ENGINEERING_3D.mp4'];
-let filmTry = 0;
-let filmMissing = false;
-let picked = false;
-video.addEventListener('error', () => {
-  if (!picked && ++filmTry < FILM_NAMES.length) {
-    video.src = FILM_NAMES[filmTry];
-    return;
-  }
-  filmMissing = true;
-  updateHud();
-});
-video.addEventListener('loadedmetadata', updateHud);
 $('#picker').addEventListener('change', (e) => {
   const f = e.target.files[0];
   if (!f) return;
@@ -311,21 +271,18 @@ $('#picker').addEventListener('change', (e) => {
   picked = true;
   video.src = URL.createObjectURL(f);
   toast('Film loaded: ' + f.name);
-  updateHud();
 });
 
-// ------------------------------------------------------------------ captions + operator HUD
+// ------------------------------------------------------------------ captions, HUD, clock
 const cap = $('#caption');
 function renderCaption(cue, t) {
-  // highlight words in step with the voice, weighting by word length
   const words = cue.ai.split(' ');
   const total = words.reduce((s, w) => s + w.length + 2, 0);
   const dur = VOICE[cue.id].dur;
   let acc = 0;
   cap.innerHTML = words.map((w) => {
     acc += w.length + 2;
-    const on = (acc / total) * dur * 0.97 <= t + 0.15;
-    return `<span class="${on ? 'on' : ''}">${w}</span>`;
+    return `<span class="${(acc / total) * dur * 0.97 <= t + 0.15 ? 'on' : ''}">${w}</span>`;
   }).join(' ');
 }
 const hud = $('#hud');
@@ -335,14 +292,15 @@ function updateHud() {
     const isNow = S.speaking && S.speaking.index === i;
     const who = c.ai ? `<b>${SCRIPT.name}</b>` : '<i>HOST</i>';
     const head = c.part && (!SCRIPT.cues[i - 1] || SCRIPT.cues[i - 1].part !== c.part) ? `<div class="part">▶ ${c.part} — one click plays the whole speech</div>` : '';
-    return `${head}<div class="row ${c.ai ? 'ai' : 'host'} ${isNext ? 'next' : ''} ${isNow ? 'now' : ''}">${who} ${c.ai || c.host}${c.then === 'film' ? ' <em>→ film</em>' : ''}</div>`;
+    return `${head}<div class="row ${c.ai ? 'ai' : 'host'} ${isNext ? 'next' : ''} ${isNow ? 'now' : ''}">${who} ${c.ai || c.host}</div>`;
   }).join('');
   const quickRows = SCRIPT.quick.map((c) => `<span><kbd>${c.key}</kbd> ${c.ai}</span>`).join('');
   hud.innerHTML = `<h3>OPERATOR · press H to hide</h3>
-    <div class="keys"><kbd>Space</kbd>/<kbd>→</kbd>/clicker next line · <kbd>←</kbd> back · <kbd>R</kbd> repeat · <kbd>S</kbd> stop ·
-    <kbd>P</kbd> play film · <kbd>O</kbd> choose film · <kbd>Esc</kbd> exit film · <kbd>B</kbd> black · <kbd>F</kbd> fullscreen</div>
-    <div class="quick">${quickRows}</div>
-    <div class="film-status">Film: ${filmMissing ? 'film.mp4 NOT FOUND — press O to choose the MP4' : video.currentSrc || video.src ? decodeURIComponent((video.currentSrc || video.src).split('/').pop()).slice(0, 60) : 'not loaded'}${S.film ? ' — PLAYING' : ''}</div>
+    <div class="keys"><kbd>Space</kbd>/<kbd>→</kbd>/clicker next speech · <kbd>S</kbd> pause · <kbd>←</kbd> back · <kbd>R</kbd> repeat ·
+    <kbd>C</kbd> captions · <kbd>A</kbd> co-anchor side (${mic.side}) · <kbd>Shift</kbd>+<kbd>1</kbd>–<kbd>4</kbd> camera (wide/medium/close/angle) ·
+    <kbd>P</kbd> film · <kbd>O</kbd> choose film · <kbd>Esc</kbd> exit film · <kbd>B</kbd> black · <kbd>F</kbd> fullscreen</div>
+    <div class="quick">Quick replies: ${quickRows}</div>
+    <div class="film-status">Microphone: ${mic.ready ? 'listening' : 'off (press M)'} · Film: ${filmMissing ? 'NOT FOUND — press O' : video.currentSrc ? decodeURIComponent(video.currentSrc.split('/').pop()).slice(0, 50) : '…'}</div>
     <div class="script">${rows}</div>`;
   const nx = hud.querySelector('.next');
   if (nx) nx.scrollIntoView({ block: 'center' });
@@ -355,6 +313,10 @@ function toast(msg) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
 }
+setInterval(() => {
+  const d = new Date();
+  $('#clock').textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}, 1000);
 
 // ------------------------------------------------------------------ input
 addEventListener('keydown', (e) => {
@@ -368,9 +330,9 @@ addEventListener('keydown', (e) => {
     nextCue(e.shiftKey);
   } else if (['ArrowLeft', 'PageUp', 'Backspace', 'ArrowUp'].includes(k)) {
     e.preventDefault();
-    if (S.speaking) stopSpeaking();
+    stopSpeaking(true);
     S.next = Math.max(0, S.next - 1);
-    toast('Next line: ' + aiCues[S.next].ai.slice(0, 70) + '…');
+    toast('Next: ' + aiCues[S.next].ai.slice(0, 70) + '…');
     updateHud();
   } else if (k === 'r' || k === 'R') {
     if (S.lastSpoke) speak(S.lastSpoke);
@@ -378,7 +340,7 @@ addEventListener('keydown', (e) => {
     stopSpeaking();
   } else if (k === 'Escape') {
     stopFilm();
-    stopSpeaking();
+    stopSpeaking(true);
   } else if (k === 'p' || k === 'P') {
     playFilm();
   } else if (k === 'o' || k === 'O') {
@@ -389,9 +351,19 @@ addEventListener('keydown', (e) => {
   } else if (k === 'b' || k === 'B') {
     S.black = !S.black;
     document.body.classList.toggle('black', S.black);
-  } else if (k === 'f' || k === 'F') {
-    if (document.fullscreenElement) document.exitFullscreen();
-    else document.documentElement.requestFullscreen().catch(() => {});
+  } else if (k === 'c' || k === 'C') {
+    S.captions = !S.captions;
+  } else if (k === 'a' || k === 'A') {
+    mic.side = mic.side === 'left' ? 'right' : 'left';
+    try { localStorage.setItem('nirmaan-side', mic.side); } catch (err) { /* private mode */ }
+    toast('Co-anchor is on the ' + mic.side + ' of the screen');
+    updateHud();
+  } else if (k === 'm' || k === 'M') {
+    if (!mic.ready) startMic();
+  } else if (k === 'e' || k === 'E') {
+    S.presentTarget = 1;
+  } else if (e.shiftKey && ['Digit1', 'Digit2', 'Digit3', 'Digit4'].includes(e.code)) {
+    cut(['wide', 'medium', 'close', 'angle'][+e.code.slice(5) - 1]);
   } else if (quick[k]) {
     if (!S.film) speak(quick[k]);
   }
@@ -404,96 +376,85 @@ addEventListener('mousedown', (e) => {
 function start() {
   S.started = true;
   $('#intro').classList.add('hide');
-  // this first key press also gives the page permission to play sound
+  startMic();
 }
 
-// ------------------------------------------------------------------ animation loop
+// ------------------------------------------------------------------ frame loop
 const clock = new THREE.Clock();
+const mouth = { open: 0, wide: 0, round: 0, fric: 0 };
 let level = 0;
+const lookAt = new THREE.Vector3();
+let nodPulse = 0;
+let prevEnv = 0;
+function sample(track, t) {
+  const f = t * ENV_RATE;
+  const i = Math.floor(f);
+  const a = track[Math.min(track.length - 1, i)] || 0;
+  const b = track[Math.min(track.length - 1, i + 1)] || 0;
+  return a + (b - a) * (f - i);
+}
 function frame() {
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, clock.getDelta());
   const t = clock.elapsedTime;
-  // voice loudness from the precomputed envelope at the audio's current time
-  let target = 0;
+  const now = performance.now() / 1000;
+  readMic(dt);
+  // voice-driven mouth shapes
+  let target = { open: 0, wide: 0, round: 0, fric: 0 };
+  let env = 0;
   if (S.speaking) {
     const a = audio[S.speaking.id];
-    const env = VOICE[S.speaking.id].env;
-    const i = Math.floor(a.currentTime * ENV_RATE);
-    target = env[Math.min(env.length - 1, i)] || 0;
+    const v = VOICE[S.speaking.id];
+    const at = a.currentTime + 0.03;
+    env = sample(v.env, at);
+    target = { open: sample(v.open, at), wide: sample(v.wide, at), round: sample(v.round, at), fric: sample(v.fric, at) };
     renderCaption(S.speaking, a.currentTime);
   }
-  level = S.testLevel != null ? S.testLevel : lerp(level, target, target > level ? 0.55 : 0.18);
-  S.built = lerp(S.built, S.buildTarget, dt * 0.9);
-  const b = smooth(clamp(S.built * 1.05));
-  shellUniforms.uT.value = t;
-  shellUniforms.uLevel.value = level;
-  shellUniforms.uBuild.value = b;
-  holo.rotation.y = t * 0.12;
-  holo.position.y = 0.35 + Math.sin(t * 0.9) * 0.06;
-  core.scale.setScalar((0.3 + b * 0.7) * (1 + level * 0.35 + Math.sin(t * 2.2) * 0.02));
-  coreMat.color.copy(GOLD).multiplyScalar((0.9 + level * 1.4) * (0.25 + b * 0.75));
-  halo.material.opacity = (0.12 + level * 0.18) * b;
-  halo.scale.setScalar(2.2 + level * 0.8);
-  rings.forEach((r, k) => {
-    r.rotation.y = t * (0.25 + k * 0.12) * (k % 2 ? -1 : 1) * (1 + level * 2);
-    r.material.opacity = clamp(b * 1.3 - 0.3 - k * 0.1) * (0.55 + level * 0.45);
-    r.children[0].material.opacity = clamp(b * 1.3 - 0.3 - k * 0.1);
-  });
-  const camQ = camera.quaternion;
-  for (let i = 0; i < NB; i++) {
-    const a = (i / NB) * Math.PI * 2;
-    const h = 0.02 + level * (0.15 + 0.45 * Math.abs(Math.sin(i * 0.37 + t * 9 + barSeed[i] * 6))) * (0.6 + 0.4 * Math.sin(a * 3 + t * 2));
-    q.setFromAxisAngle(z, a - Math.PI / 2);
-    m4.compose(new THREE.Vector3(Math.cos(a) * 1.42, Math.sin(a) * 1.42, 0), q, new THREE.Vector3(1, h, 1));
-    bars.setMatrixAt(i, m4);
+  for (const k in mouth) mouth[k] = lerp(mouth[k], target[k], k === 'open' ? 0.6 : 0.35);
+  level = lerp(level, env, env > level ? 0.5 : 0.15);
+  // emphasis nods on syllable onsets
+  if (env - prevEnv > 0.18 && env > 0.6) nodPulse = 1;
+  prevEnv = env;
+  nodPulse = Math.max(0, nodPulse - dt * 3);
+  // who is she looking at? the audience (camera) while speaking; the co-anchor while the room is talking
+  const speaking = !!S.speaking;
+  const listening = !speaking && mic.ready && mic.level > 0.12 && now - S.lastSpeechEnd > 0.8 && mic.applause < 0.5;
+  if (listening) {
+    const sx = mic.side === 'left' ? -1 : 1;
+    lookAt.lerp(new THREE.Vector3(sx * 9, -0.2, 6), dt * 2.5);
+  } else {
+    lookAt.lerp(camera.position.clone(), dt * 3);
   }
-  bars.instanceMatrix.needsUpdate = true;
-  bars.quaternion.copy(holo.quaternion).invert().multiply(camQ);
-  bars.material.opacity = b * 0.9;
-  wire.rotation.y = -t * 0.05;
-  beamMat.uniforms.uO.value = 0.3 + b * 0.7 + level * 0.3;
-  beamMat.uniforms.uT.value = t;
-  pedRing.material.color.copy(CYAN).multiplyScalar(1.2 + level * 1.2 + Math.sin(t * 2) * 0.2);
-  floorMat.uniforms.uT.value = t;
-  floorMat.uniforms.uLevel.value = level;
-  floorMat.uniforms.uOn.value = 0.35 + b * 0.65;
-  key.intensity = 12 + level * 14;
-  const p = dustGeo.attributes.position;
-  for (let i = 0; i < dustN; i++) {
-    let y = p.getY(i) + dt * (0.05 + (i % 5) * 0.02);
-    if (y > 5) y -= 10;
-    p.setY(i, y);
-  }
-  p.needsUpdate = true;
-  // slow cinematic drift
-  camera.position.set(Math.sin(t * 0.07) * 1.2, 0.55 + Math.sin(t * 0.11) * 0.15, 8.2 + Math.sin(t * 0.05) * 0.4);
-  camera.lookAt(0, 0.2, 0);
-  bloom.strength = 0.65 + level * 0.25;
-  // captions fade out a moment after the line ends
-  const capOn = !!S.captionLine && performance.now() < S.captionUntil;
+  // entrance: materialise from the desk upward
+  S.present = S.presentTarget > S.present ? Math.min(S.presentTarget, S.present + dt / 2.6) : S.presentTarget;
+  const p = smooth(clamp(S.present));
+  const clipY = lerp(-4.5, 2.2, p);
+  clip.constant = clipY;
+  scanRing.position.set(0, clipY, 0.2);
+  scanRing.material.opacity = p > 0.01 && p < 0.99 ? 0.55 : 0;
+  sparks.position.y = clipY - 0.5;
+  sparks.material.opacity = p > 0.01 && p < 0.98 ? 0.8 : 0;
+  sparks.rotation.y = t;
+  avatar.update(t, dt, { mouth, level, speaking, listening, applause: mic.applause, nod: nodPulse, lookAt });
+  studio.update(t, level);
+  placeCamera(now);
+  const capOn = S.captions && !!S.captionLine && performance.now() < S.captionUntil;
   cap.classList.toggle('show', capOn);
   document.body.classList.toggle('cap', capOn);
-  $('#nameplate').classList.toggle('show', b > 0.6);
-  $('#nameplate').classList.toggle('talk', level > 0.15);
+  $('#onair').classList.toggle('talk', speaking);
   composer.render();
 }
 updateHud();
 frame();
-// Test hook for automated screenshots: window.NIRMAAN.pose(build, level)
+
+// hooks for automated checks
 window.NIRMAAN = {
   rate: (r) => { S.rate = r; },
-  state: () => ({ next: S.next, speaking: S.speaking && S.speaking.id, film: S.film, filmMissing, src: video.currentSrc, err: video.error && video.error.code, ready: video.readyState }),
-  pose(build, lvl) {
-    S.built = S.buildTarget = build;
-    S.testLevel = lvl;
+  state: () => ({ next: S.next, speaking: S.speaking && S.speaking.id, film: S.film, present: S.present, shot: cam.shot, mic: mic.ready }),
+  pose(present, shot) {
+    S.present = S.presentTarget = present;
+    if (shot) cut(shot);
     S.started = true;
     document.querySelector('#intro').classList.add('hide');
-  },
-  caption(id, t) {
-    const c = aiCues.find((x) => x.id === id) || SCRIPT.quick.find((x) => x.id === id);
-    S.captionLine = c;
-    S.captionUntil = Infinity;
-    renderCaption(c, t);
   }
 };

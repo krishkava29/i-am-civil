@@ -1,36 +1,51 @@
-# NIRMAAN: AI co-anchor for the inauguration
+# NIRMAAN: live AI co-anchor for the inauguration
 
-A holographic AI co-anchor for the projector, hosting alongside Ashwini. One press of a presentation clicker
-(or Space) makes NIRMAAN deliver its next speech, in a neural voice, with a hologram
-that pulses with the voice and karaoke-style captions. Press **P** at any point to play the film full screen;
-NIRMAAN fades back in when it ends.
+A live 3D AI co-anchor on the projector, co-hosting with Ashwini. NIRMAAN sits at a news desk in a TV studio
+with an animated LED wall showing the event branding, a LIVE badge with the real clock, and a name strap.
 
-Runs offline from a folder. No internet and no installation are needed, only Google Chrome or Microsoft Edge.
+**What makes her feel live:**
+- **Lip-sync from the voice itself.** Every line's audio is analysed into jaw, lip-spread, lip-round and
+  "s/f" tracks, so the mouth moves exactly with the words.
+- **Never still.** Breathing, blinking (with occasional double blinks), small eye movements, head tilts,
+  nods on emphasis, raised brows, and small arm movements while she speaks.
+- **She listens.** Through the laptop microphone, when someone in the room talks (Ashwini), NIRMAAN turns
+  toward her, nods and smiles. When the hall applauds, she smiles and nods. The mic is only used for
+  loudness; nothing is recorded or sent anywhere.
+- **TV direction.** The camera cuts between medium, close-up and side-angle shots at paragraph changes,
+  with slow drifts, like a live broadcast.
+- **Entrance.** She materialises at the desk on her first line (a scan rising from the desk).
+
+Runs offline from a folder: no internet, no installation. Use Google Chrome or Microsoft Edge.
 
 ## Setting up on the projector laptop
 
-1. Copy this `anchor` folder to the laptop. It must contain `NIRMAAN.html` and the `audio/` folder.
-2. Put the film in the same folder, named `CIVIL_ENGINEERING_3D_SHORT.mp4` (or `film.mp4`).
-   If it's somewhere else, press **O** on the page and choose it.
-3. Double-click `NIRMAAN.html` (opens in Chrome or Edge). Press **F** for fullscreen.
-4. Press any key once to arm it. The stage stays dark until NIRMAAN's first line, when the hologram assembles.
+1. Copy this folder to the laptop (it must contain `NIRMAAN.html` and `audio/`).
+2. Double-click `NIRMAAN.html`, press **F** for fullscreen, then press any key once.
+3. When Chrome asks for the **microphone**, click **Allow** (needed for the listening reactions).
+4. Press **A** if Ashwini stands on the right side of the screen (default: left), so NIRMAAN turns the right way.
+5. Optional: put the film MP4 in the same folder to play it with **P**.
 
-Test the speakers before the event. Windows volume and the hall mixer both matter.
+Rehearse once on the real laptop, projector and speakers. Keep the laptop's mic away from the hall speakers
+so NIRMAAN doesn't "listen" to herself (she ignores the mic while she is speaking anyway).
 
 ## Controls
 
 | Key | Action |
 | --- | --- |
-| **Space**, **→**, **PageDown**, **Enter**, left click, or the **clicker** | NIRMAAN starts its next speech (ignored while it is talking, so a double-click can't cut it off) |
-| **Shift + Space** | Skip to the next paragraph immediately |
-| **←** / **PageUp** | Step back one line (doesn't speak) |
-| **R** | Repeat the last line |
-| **S** | Pause the speech (next click resumes from the next paragraph) |
+| **Space**, **→**, **PageDown**, **Enter**, left click, or the **clicker** | NIRMAAN starts her next speech (ignored while she is talking, so a double-click can't cut her off) |
+| **S** | Pause the speech (the next click resumes from the next paragraph) |
+| **Shift + Space** | Skip to the next paragraph now |
+| **←** / **PageUp** | Step back one paragraph (doesn't speak) |
+| **R** | Repeat the last paragraph |
 | **1–9** | Quick replies: 1 Thank you! · 2 Thank you, Ashwini! · 3 A big round of applause, please! · 4 Over to you, Ashwini! · 5 Absolutely! · 6 I could not agree more. · 7 Welcome, welcome! · 8 That is correct! Well done! · 9 Time is up! |
-| **P** | Play the film now · **Esc** stops it and returns to NIRMAAN |
-| **O** | Choose the film file |
+| **Shift + 1 / 2 / 3 / 4** | Camera: wide / medium / close-up / side angle (it also cuts automatically) |
+| **E** | Make NIRMAAN appear now (otherwise she materialises on her first line) |
+| **A** | Co-anchor side: left / right of the screen |
+| **M** | Turn the microphone on if it was refused at the start |
+| **C** | Captions on/off (off by default; a live anchor normally has none) |
+| **P** | Play the film · **Esc** stops it · **O** choose the film file |
 | **B** | Fade to black and back |
-| **H** | Operator panel: the whole script with the next line highlighted (hide it before the audience sees it) |
+| **H** | Operator panel with the whole script and the current paragraph (hide before going live) |
 | **F** | Fullscreen |
 
 ## Cue sheet (print this for the host)
@@ -89,6 +104,8 @@ Voices: `af_heart` (default, female), `af_bella`, `bf_emma` (British female), `a
 | `NIRMAAN.html` | The finished page (three.js, fonts and code bundled in). |
 | `audio/*.mp3` | One clip per line. |
 | `script.json` | Everything NIRMAAN says. |
-| `build_voice.py` | Offline neural voice (Kokoro, shared with the film project) + loudness envelopes for the animation. |
-| `src/app.js` | The hologram, captions, controls and film hand-off. |
+| `build_voice.py` | Offline neural voice (Kokoro, shared with the film project) + mouth-shape tracks analysed from each line's audio. |
+| `src/app.js` | Show control: cues, camera direction, microphone listening, captions, film hand-off. |
+| `src/avatar.js` | The 3D presenter: face, eyes, lids, brows, lips, jaw, hair, body and all live motion. |
+| `src/studio.js` | The TV studio: LED wall, desk, lighting. |
 | `build.mjs` | Bundles it all into `NIRMAAN.html`. |
